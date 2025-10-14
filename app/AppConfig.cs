@@ -379,6 +379,7 @@ public static class AppConfig
                ContainsModel("FA506") ||
                ContainsModel("FX506") ||
                ContainsModel("Duo") ||
+               ContainsModel("N155A") ||
                ContainsModel("FX505");
     }
 
@@ -540,6 +541,11 @@ public static class AppConfig
         return ContainsModel("G713R");
     }
 
+    public static bool IsN155A()
+    {
+        return ContainsModel("N155A");
+    }
+
     public static bool IsZ1325()
     {
         return ContainsModel("GZ302E");
@@ -689,12 +695,12 @@ public static class AppConfig
 
     public static bool IsAMDiGPU()
     {
-        return ContainsModel("GV301RA") || ContainsModel("GV302XA") || ContainsModel("GZ302") || IsAlly();
+        return ContainsModel("GV301RA") || ContainsModel("GV302XA") || ContainsModel("GZ302") || IsAlly() || IsN155A();
     }
 
     public static bool NoGpu()
     {
-        return Is("no_gpu") || ContainsModel("UX540") || ContainsModel("UM560") || ContainsModel("GZ302");
+        return Is("no_gpu") || ContainsModel("UX540") || ContainsModel("UM560") || ContainsModel("GZ302") || IsN155A();
     }
 
     public static bool IsHardwareTouchpadToggle()

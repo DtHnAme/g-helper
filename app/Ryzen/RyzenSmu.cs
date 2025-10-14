@@ -3,6 +3,8 @@
 // I do not take credit for the full functionality of the code (c)
 //
 
+using GHelper;
+
 [assembly: CLSCompliant(false)]
 
 
@@ -33,13 +35,12 @@ namespace Ryzen
 
 
 
-        Ols RyzenNbAccesss;
+        Ols RyzenNbAccesss = Program.Ring0;
 
 
         public Smu(bool EnableDebug)
         {
             ShowDebug = EnableDebug;
-            RyzenNbAccesss = new Ols();
 
             // Check WinRing0 status
             switch (RyzenNbAccesss.GetDllStatus())
@@ -112,7 +113,7 @@ namespace Ryzen
 
         public void Deinitialize()
         {
-            RyzenNbAccesss.DeinitializeOls();
+            // RyzenNbAccesss.DeinitializeOls();
         }
 
         public static uint SMU_PCI_ADDR { get; set; }

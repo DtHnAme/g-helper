@@ -407,6 +407,12 @@ namespace GHelper
                 checkShutdownLid.Visible = false;
             }
 
+            if (AppConfig.IsN155A())
+            {
+                panelServices.Visible = false;
+                buttonServices.Visible = false;
+            }
+
             //checkAutoToggleClamshellMode.Visible = clamshellControl.IsExternalDisplayConnected();
             checkAutoToggleClamshellMode.Checked = AppConfig.Is("toggle_clamshell_mode");
             checkAutoToggleClamshellMode.CheckedChanged += checkAutoToggleClamshellMode_CheckedChanged;
@@ -473,7 +479,7 @@ namespace GHelper
 
             InitCores();
             InitVariBright();
-            InitServices();
+            // InitServices();
             InitHibernate();
 
             InitACPITesting();

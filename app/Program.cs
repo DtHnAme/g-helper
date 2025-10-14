@@ -12,6 +12,7 @@ using Ryzen;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using GHelper.Ryzen;
 using static NativeMethods;
 
 namespace GHelper
@@ -21,6 +22,9 @@ namespace GHelper
     {
         public static NotifyIcon trayIcon;
         public static AsusACPI acpi;
+        public static LpcIO lpcIo;
+
+        public static Ols Ring0 = new Ols();
 
         public static SettingsForm settingsForm = new SettingsForm();
 
@@ -76,6 +80,7 @@ namespace GHelper
             Logger.WriteLine("Start Count: " + startCount);
 
             acpi = new AsusACPI();
+            lpcIo = new LpcIO();
 
             if (!acpi.IsConnected() && AppConfig.IsASUS())
             {
@@ -365,6 +370,7 @@ namespace GHelper
                 trayIcon.Dispose();
             }
 
+            lpcIo.Deinitialize();
             PeripheralsProvider.UnregisterForDeviceEvents();
             clamshellControl.UnregisterDisplayEvents();
             NativeMethods.UnregisterPowerSettingNotification(unRegPowerNotify);

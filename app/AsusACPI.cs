@@ -338,6 +338,10 @@ public class AsusACPI
             MaxTotal = 93;
         }
 
+        if (AppConfig.IsN155A())
+        {
+            DefaultTotal = 65;
+        }
 
     }
 

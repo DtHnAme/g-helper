@@ -183,6 +183,7 @@ public static class HardwareControl
         if (Math.Abs(last - lastUpdate) < 2) return cpuTemp;
         lastUpdate = last;
 
+        if (AppConfig.IsN155A()) return Program.lpcIo.GetCpuTemp();
         if (isPZ13) return (float)GetCPUTempWMI();
         cpuTemp = Program.acpi.DeviceGet(AsusACPI.Temp_CPU);
 
@@ -226,6 +227,7 @@ public static class HardwareControl
 
     public static float? GetGPUTemp()
     {
+        if (AppConfig.IsN155A()) return Program.lpcIo.GetGpuTemp();
         try
         {
             gpuTemp = GpuControl?.GetCurrentTemperature();
@@ -251,9 +253,17 @@ public static class HardwareControl
         batteryRate = 0;
         gpuUse = -1;
 
-        cpuFan = FanSensorControl.FormatFan(AsusFan.CPU, Program.acpi.GetFan(AsusFan.CPU));
-        gpuFan = FanSensorControl.FormatFan(AsusFan.GPU, Program.acpi.GetFan(AsusFan.GPU));
-        midFan = FanSensorControl.FormatFan(AsusFan.Mid, Program.acpi.GetFan(AsusFan.Mid));
+        if (AppConfig.IsN155A())
+        {
+            cpuFan = LpcIO.FormatFan(AsusFan.CPU, Program.lpcIo.GetFanRPM(AsusFan.CPU));
+            gpuFan = LpcIO.FormatFan(AsusFan.GPU, Program.lpcIo.GetFanRPM(AsusFan.GPU));
+        }
+        else
+        {
+            cpuFan = FanSensorControl.FormatFan(AsusFan.CPU, Program.acpi.GetFan(AsusFan.CPU));
+            gpuFan = FanSensorControl.FormatFan(AsusFan.GPU, Program.acpi.GetFan(AsusFan.GPU));
+            midFan = FanSensorControl.FormatFan(AsusFan.Mid, Program.acpi.GetFan(AsusFan.Mid));
+        }
 
         cpuTemp = GetCPUTemp();
         gpuTemp = GetGPUTemp();

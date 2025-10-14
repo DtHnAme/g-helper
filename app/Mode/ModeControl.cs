@@ -102,7 +102,7 @@ namespace GHelper.Mode
 
                 await Task.Delay(TimeSpan.FromMilliseconds(100));
                 AutoFans();
-                await Task.Delay(TimeSpan.FromMilliseconds(1000));
+                await Task.Delay(TimeSpan.FromMilliseconds(2000));
                 AutoPower();
 
 
