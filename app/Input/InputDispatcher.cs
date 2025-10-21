@@ -33,6 +33,9 @@ namespace GHelper.Input
         static ModeControl modeControl = Program.modeControl;
 
         static bool isTUF = AppConfig.IsTUF();
+        static bool isN155A = AppConfig.IsN155A();
+
+        static int lastBrightness;
 
         KeyboardListener listener;
         KeyboardHook hook = new KeyboardHook();
@@ -62,25 +65,34 @@ namespace GHelper.Input
 
         private void Timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
         {
-            if (GetBacklight() == 0) return;
+            var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
+            var backlight = GetBacklight();
+            var brightness = Program.lpcIo.KeyboardBrightness;
+            if (backlight != brightness && brightness is <= 3 and >= 0)
+            {
+                backlight = UpdateBacklight(onBattery, brightness);
+            }
 
-            TimeSpan iddle = NativeMethods.GetIdleTime();
-            int kb_timeout;
+            if (backlight == 0) return;
 
-            if (SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online)
-                kb_timeout = AppConfig.Get("keyboard_ac_timeout", 0);
-            else
-                kb_timeout = AppConfig.Get("keyboard_timeout", 60);
+            var iddle = NativeMethods.GetIdleTime();
+            var kbTimeout = onBattery ? AppConfig.Get("keyboard_timeout", 60) : AppConfig.Get("keyboard_ac_timeout", 0);
 
-            if (kb_timeout == 0) return;
+            // reset hardware backlight timeout
+            if (isN155A)
+            {
+                Program.lpcIo.KeyboardTimeout = 1;
+            }
 
-            if (backlightActivity && iddle.TotalSeconds > kb_timeout)
+            if (kbTimeout == 0) return;
+
+            if (backlightActivity && iddle.TotalSeconds > kbTimeout)
             {
                 backlightActivity = false;
                 Aura.ApplyBrightness(0, "Timeout");
             }
 
-            if (!backlightActivity && iddle.TotalSeconds < kb_timeout)
+            if (!backlightActivity && iddle.TotalSeconds < kbTimeout)
             {
                 backlightActivity = true;
                 SetBacklightAuto();
@@ -91,20 +103,25 @@ namespace GHelper.Input
 
         public void Init()
         {
+            lastBrightness = GetBacklight();
+
             globalHook.Install();
 
             if (listener is not null) listener.Dispose();
 
-            Program.acpi.DeviceInit();
+            if (!isN155A)
+            {
+                Program.acpi.DeviceInit();
 
-            if (!OptimizationService.IsRunning())
-            {
-                Program.acpi.DeviceGet(AsusACPI.CameraShutter);
-                listener = new KeyboardListener(HandleEvent);
-            }
-            else
-            {
-                Logger.WriteLine("Optimization service is running");
+                if (!OptimizationService.IsRunning())
+                {
+                    Program.acpi.DeviceGet(AsusACPI.CameraShutter);
+                    listener = new KeyboardListener(HandleEvent);
+                }
+                else
+                {
+                    Logger.WriteLine("Optimization service is running");
+                }
             }
 
             InitBacklightTimer();
@@ -118,7 +135,8 @@ namespace GHelper.Input
         public void InitBacklightTimer()
         {
             timer.Enabled = AppConfig.Get("keyboard_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online ||
-                            AppConfig.Get("keyboard_ac_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online;
+                            AppConfig.Get("keyboard_ac_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ||
+                            isN155A;
         }
 
         private static ModifierKeys GetModifierKeys(string configKey, ModifierKeys defaultModifiers)
@@ -999,6 +1017,23 @@ namespace GHelper.Input
             return Math.Max(Math.Min(3, backlight), 0);
         }
 
+        public int UpdateBacklight(bool onBattery, int brightness)
+        {
+            if (lastBrightness != brightness)
+            {
+                lastBrightness = brightness;
+                string[] backlightNames =
+                [
+                    Properties.Strings.BacklightOff, Properties.Strings.BacklightLow,
+                    Properties.Strings.BacklightMid, Properties.Strings.BacklightMax
+                ];
+                Program.toast.RunToast(backlightNames[brightness],
+                    brightness > 0 ? ToastIcon.BacklightUp : ToastIcon.BacklightDown);
+                AppConfig.Set(onBattery ? "keyboard_brightness_ac" : "keyboard_brightness", brightness);
+            }
+            return brightness;
+        }
+        
         public static void AutoKeyboard()
         {
             if (AppConfig.HasTabletMode()) TabletMode();
@@ -1032,7 +1067,14 @@ namespace GHelper.Input
         public static void SetBacklightAuto(bool init = false)
         {
             if (lidClose || tentMode) return;
-            Aura.ApplyBrightness(GetBacklight(), "Auto", init);
+            if (isN155A)
+            {
+                Aura.DirectBrightness(GetBacklight(), "Auto");
+            }
+            else
+            {
+                Aura.ApplyBrightness(GetBacklight(), "Auto", init);
+            }
         }
 
         public static void StartupBacklight()
