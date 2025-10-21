@@ -881,4 +881,22 @@ Do you still want to continue?</value>
   <data name="AmbientModeResources" xml:space="preserve">
     <value>Ambient mode may increase resource usage</value>
   </data>
+  <data name="CapsLockOn" xml:space="preserve">
+    <value>CapsLock On</value>
+  </data>
+  <data name="CapsLockOff" xml:space="preserve">
+    <value>CapsLock Off</value>
+  </data>
+  <data name="NumLockOn" xml:space="preserve">
+    <value>NumLock On</value>
+  </data>
+  <data name="NumLockOff" xml:space="preserve">
+    <value>NumLock Off</value>
+  </data>
+  <data name="ChargerPower" xml:space="preserve">
+    <value>Charger Power Unit</value>
+  </data>
+  <data name="AcPluginNotCharging" xml:space="preserve">
+    <value>Ac plugin but not charging</value>
+  </data>
 </root>

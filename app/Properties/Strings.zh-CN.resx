@@ -881,4 +881,22 @@
   <data name="AmbientModeResources" xml:space="preserve">
     <value>Ambient mode may increase resource usage</value>
   </data>
+  <data name="CapsLockOn" xml:space="preserve">
+    <value>大写锁定</value>
+  </data>
+  <data name="CapsLockOff" xml:space="preserve">
+    <value>大写解锁</value>
+  </data>
+  <data name="NumLockOn" xml:space="preserve">
+    <value>小键盘锁定</value>
+  </data>
+  <data name="NumLockOff" xml:space="preserve">
+    <value>小键盘解锁</value>
+  </data>
+  <data name="ChargerPower" xml:space="preserve">
+    <value>充电器功率</value>
+  </data>
+  <data name="AcPluginNotCharging" xml:space="preserve">
+    <value>充电器接入但未在充电</value>
+  </data>
 </root>

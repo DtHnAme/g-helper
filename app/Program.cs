@@ -247,8 +247,7 @@ namespace GHelper
 
         public static bool SetAutoModes(bool powerChanged = false, bool init = false, bool wakeup = false)
         {
-
-            if (Math.Abs(DateTimeOffset.Now.ToUnixTimeMilliseconds() - lastAuto) < 3000) return false;
+            if ((Math.Abs(DateTimeOffset.Now.ToUnixTimeMilliseconds() - lastAuto) < 3000) && !powerChanged) return false;
             lastAuto = DateTimeOffset.Now.ToUnixTimeMilliseconds();
 
             isPlugged = SystemInformation.PowerStatus.PowerLineStatus;
@@ -260,6 +259,13 @@ namespace GHelper
             ScreenControl.InitOptimalBrightness();
 
             inputDispatcher.Init();
+
+            if (powerChanged)
+            {
+                var power = lpcIo.GetAcPowerUnit();
+                if (power > 0) toast.RunToast(Properties.Strings.ChargerPower + " " + power + "W", ToastIcon.Charger, false);
+                if (power is < 65 and > 0) toast.RunToast(Properties.Strings.AcPluginNotCharging, ToastIcon.Charger, false);
+            }
 
             modeControl.AutoPerformance(powerChanged);
 

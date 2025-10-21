@@ -36,6 +36,7 @@ namespace GHelper.Input
 
         KeyboardListener listener;
         KeyboardHook hook = new KeyboardHook();
+        GlobalKeyboardHook globalHook = new GlobalKeyboardHook();
 
         public InputDispatcher()
         {
@@ -47,6 +48,11 @@ namespace GHelper.Input
             //Task.Run(Program.acpi.RunListener);
 
             hook.KeyPressed += new EventHandler<KeyPressedEventArgs>(KeyPressed);
+            globalHook.KeyDown += new KeyEventHandler(KeyDown);
+
+            globalHook.RegisterHookKeys(Keys.Capital);
+            globalHook.RegisterHookKeys(Keys.NumLock);
+            globalHook.RegisterHookKeys(Keys.F24);
 
             RegisterKeys();
 
@@ -85,6 +91,8 @@ namespace GHelper.Input
 
         public void Init()
         {
+            globalHook.Install();
+
             if (listener is not null) listener.Dispose();
 
             Program.acpi.DeviceInit();
@@ -300,6 +308,30 @@ namespace GHelper.Input
                 Program.toast.RunToast(brightness + "%", (delta < 0) ? ToastIcon.BrightnessDown : ToastIcon.BrightnessUp);
         }
 
+        public void KeyDown(object sender, KeyEventArgs e)
+        {
+            Task.Run(() =>
+            {
+                if (e.KeyCode == Keys.Capital)
+                {
+                    var isKeyLocked = Control.IsKeyLocked(Keys.CapsLock);
+                    Program.toast.RunToast(isKeyLocked ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff,
+                        ToastIcon.CapsLock);
+                }
+                if (e.KeyCode == Keys.NumLock)
+                {
+                    var isKeyLocked = Control.IsKeyLocked(Keys.NumLock);
+                    Program.toast.RunToast(isKeyLocked ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff,
+                        ToastIcon.CapsLock);
+                }
+                if (e.KeyCode == Keys.F24)
+                {
+                    var state = GetTouchpadState(false);
+                    Program.toast.RunToast(state ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
+                }
+            });
+        }
+        
         public void KeyPressed(object sender, KeyPressedEventArgs e)
         {
 
@@ -663,11 +695,11 @@ namespace GHelper.Input
             if (AppConfig.IsVivoZenbook()) Program.acpi.DeviceSet(AsusACPI.MicMuteLed, muteStatus ? 1 : 0, "MicmuteLed");
         }
 
-        static bool GetTouchpadState()
+        static bool GetTouchpadState(bool log = true)
         {
             using (var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\PrecisionTouchPad\Status", false))
             {
-                Logger.WriteLine("Touchpad status:" + key?.GetValue("Enabled")?.ToString());
+                if (log) Logger.WriteLine("Touchpad status:" + key?.GetValue("Enabled")?.ToString());
                 return key?.GetValue("Enabled")?.ToString() == "1";
             }
         }
