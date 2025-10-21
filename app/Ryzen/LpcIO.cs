@@ -10,6 +10,15 @@ namespace GHelper.Ryzen
 
         private const byte CHIP_ID_REGISTER = 0x20;
 
+        private const ushort GPIO_LED_REGISTER = 0x1601;
+        private const ushort PWM_FAN1_REGISTER = 0x1808;
+        private const ushort PWM_FAN2_REGISTER = 0x1809;
+        private const ushort CHARGER_POWER_REGISTER = 0xC7C6;
+        private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0xCF05;
+        private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0xCFC6;
+
+        private const ushort FN_STATE_REG = 0x05;
+        private const ushort EC_CMD_REG = 0x30;
         private readonly ushort[] TEMPERATURE_REG = [0x62, 0x6E, 0x6F, 0x70, 0x72];
         private readonly ushort[] FAN_TACHOMETER_REG = [0x77, 0x7A];
 
@@ -18,7 +27,9 @@ namespace GHelper.Ryzen
         public void Initialize()
         {
             _port.InitializeOls();
-            _port.TryReadWord(CHIP_ID_REGISTER, out ushort chipId);
+            _port.TryReadWord(CHIP_ID_REGISTER, out var chipId);
+
+            Logger.WriteLine("LpcIO: ec chip id=" + chipId);
 
             _port.WriteByteDirect(0x1060, (byte)(_port.ReadByteDirect(0x1060) | 0x80));
         }
@@ -45,6 +56,42 @@ namespace GHelper.Ryzen
             return fanRPM;
         }
 
+        public bool FNState
+        {
+            get => _port.ReadByteRam(FN_STATE_REG) != 0;
+            set => _port.WriteByteRam(FN_STATE_REG, value ? (byte) 1 : (byte) 0);
+        }
+
+        public int KeyboardBrightness
+        {
+            get => _port.ReadByteDirect(KEYBOARD_BACKLIGHT_REGISTER);
+            set => _port.WriteByteDirect(KEYBOARD_BACKLIGHT_REGISTER, (byte) value);
+        }
+
+        public int KeyboardTimeout
+        {
+            get => _port.ReadByteDirect(KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER);
+            set => _port.WriteByteDirect(KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER, (byte) value);
+        }
+
+        public int LedGPIO
+        {
+            get => _port.ReadByteDirect(GPIO_LED_REGISTER);
+            set => _port.WriteByteDirect(GPIO_LED_REGISTER, (byte) value);
+        }
+
+        public int PWMFan1
+        {
+            get => _port.ReadByteDirect(PWM_FAN1_REGISTER);
+            set => _port.WriteByteDirect(PWM_FAN1_REGISTER, (byte) value);
+        }
+
+        public int PWMFan2
+        {
+            get => _port.ReadByteDirect(PWM_FAN2_REGISTER);
+            set => _port.WriteByteDirect(PWM_FAN2_REGISTER, (byte) value);
+        }
+
         public int GetCpuTemp()
         {
             return _port.ReadByteRam(TEMPERATURE_REG[3]);
@@ -53,6 +100,11 @@ namespace GHelper.Ryzen
         public int GetGpuTemp()
         {
             return _port.ReadByteRam(TEMPERATURE_REG[4]);
+        }
+
+        public int GetAcPowerUnit()
+        {
+            return _port.ReadByteDirect(CHARGER_POWER_REGISTER);
         }
 
         public static string FormatFan(AsusFan fan, int value)
@@ -87,7 +139,7 @@ namespace GHelper.Ryzen
                 return ReadByteDirect(EC_RAM_BASE_ADDR + register);
             }
 
-            private void WriteByteRam(int register, byte value)
+            public void WriteByteRam(int register, byte value)
             {
                 WriteByteDirect(EC_RAM_BASE_ADDR + register, value);
             }
