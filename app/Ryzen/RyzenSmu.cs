@@ -81,7 +81,6 @@ namespace Ryzen
         public void Initialize()
         {
             amdSmuMutex = new Mutex();
-            RyzenNbAccesss.InitializeOls();
 
             // Check WinRing0 status
             switch (RyzenNbAccesss.GetStatus())

@@ -304,7 +304,6 @@ namespace GHelper
                 gpuControl.StandardModeFix(true);
                 modeControl.ShutdownReset();
                 InputDispatcher.ShutdownStatusLed();
-                lpcIo.Deinitialize();
             }
 
             int delay = AppConfig.Get("charger_delay");

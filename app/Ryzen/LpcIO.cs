@@ -13,9 +13,9 @@ namespace GHelper.Ryzen
         private const ushort GPIO_LED_REGISTER = 0x1601;
         private const ushort PWM_FAN1_REGISTER = 0x1808;
         private const ushort PWM_FAN2_REGISTER = 0x1809;
-        private const ushort CHARGER_POWER_REGISTER = 0xC7C6;
-        private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0xCF05;
-        private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0xCFC6;
+        private const ushort CHARGER_POWER_REGISTER = 0x07C6;
+        private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
+        private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
 
         private const ushort FN_STATE_REG = 0x05;
         private const ushort EC_CMD_REG = 0x30;
@@ -31,7 +31,7 @@ namespace GHelper.Ryzen
 
             Logger.WriteLine("LpcIO: ec chip id=" + chipId);
 
-            _port.WriteByteDirect(0x1060, (byte)(_port.ReadByteDirect(0x1060) | 0x80));
+            _port.WriteByteDirect(0x1060, 0x00);
         }
 
         public void Deinitialize()
@@ -49,9 +49,6 @@ namespace GHelper.Ryzen
                                _port.ReadByteRam(FAN_TACHOMETER_REG[1] - 1) << 8,
                 _ => -1
             };
-            
-            if (fanRPM == 0)
-                Initialize();
 
             return fanRPM;
         }
@@ -114,7 +111,7 @@ namespace GHelper.Ryzen
 
         private class Port(ushort registerPort, ushort valuePort)
         {
-            private readonly ushort EC_RAM_BASE_ADDR = 0xC400;
+            private readonly ushort EC_RAM_BASE_ADDR = 0x0400;
             private ushort RegisterPort { get; } = registerPort;
             private ushort ValuePort { get; } = valuePort;
             private readonly Ols Ring0 = Program.Ring0;
