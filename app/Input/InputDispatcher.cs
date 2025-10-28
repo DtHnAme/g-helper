@@ -35,6 +35,9 @@ namespace GHelper.Input
         static bool isTUF = AppConfig.IsTUF();
         static bool isN155A = AppConfig.IsN155A();
 
+        static bool capsLock;
+        static bool numLock;
+        static bool padState;
         static int lastBrightness;
 
         KeyboardListener listener;
@@ -103,6 +106,9 @@ namespace GHelper.Input
 
         public void Init()
         {
+            capsLock = Control.IsKeyLocked(Keys.Capital);
+            numLock = Control.IsKeyLocked(Keys.NumLock);
+            padState = GetTouchpadState(false);
             lastBrightness = GetBacklight();
 
             globalHook.Install();
@@ -328,26 +334,21 @@ namespace GHelper.Input
 
         public void KeyDown(object sender, KeyEventArgs e)
         {
-            Task.Run(() =>
+            if (e.KeyCode == Keys.Capital)
             {
-                if (e.KeyCode == Keys.Capital)
-                {
-                    var isKeyLocked = Control.IsKeyLocked(Keys.CapsLock);
-                    Program.toast.RunToast(isKeyLocked ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff,
-                        ToastIcon.CapsLock);
-                }
-                if (e.KeyCode == Keys.NumLock)
-                {
-                    var isKeyLocked = Control.IsKeyLocked(Keys.NumLock);
-                    Program.toast.RunToast(isKeyLocked ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff,
-                        ToastIcon.CapsLock);
-                }
-                if (e.KeyCode == Keys.F24)
-                {
-                    var state = GetTouchpadState(false);
-                    Program.toast.RunToast(state ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
-                }
-            });
+                capsLock = !capsLock;
+                Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
+            }
+            if (e.KeyCode == Keys.NumLock)
+            {
+                numLock = !numLock;
+                Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff, ToastIcon.CapsLock);
+            }
+            if (e.KeyCode == Keys.F24)
+            {
+                padState = !padState;
+                Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
+            }
         }
         
         public void KeyPressed(object sender, KeyPressedEventArgs e)
