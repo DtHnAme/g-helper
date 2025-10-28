@@ -222,16 +222,16 @@ namespace GHelper
 
             buttonUpdates.Click += ButtonUpdates_Click;
 
-            sliderBattery.MouseUp += SliderBattery_MouseUp;
-            sliderBattery.KeyUp += SliderBattery_KeyUp;
-            sliderBattery.ValueChanged += SliderBattery_ValueChanged;
+            // sliderBattery.MouseUp += SliderBattery_MouseUp;
+            // sliderBattery.KeyUp += SliderBattery_KeyUp;
+            // sliderBattery.ValueChanged += SliderBattery_ValueChanged;
 
             sensorTimer = new System.Timers.Timer(AppConfig.Get("sensor_timer", 1000));
             sensorTimer.Elapsed += OnTimedEvent;
             sensorTimer.Enabled = true;
 
-            labelCharge.MouseEnter += PanelBattery_MouseEnter;
-            labelCharge.MouseLeave += PanelBattery_MouseLeave;
+            // labelCharge.MouseEnter += PanelBattery_MouseEnter;
+            // labelCharge.MouseLeave += PanelBattery_MouseLeave;
             labelBattery.Click += LabelBattery_Click;
 
             buttonPeripheral1.Click += ButtonPeripheral_Click;
@@ -265,7 +265,7 @@ namespace GHelper
             buttonFnLock.Click += ButtonFnLock_Click;
 
             labelVisual.Click += LabelVisual_Click;
-            labelCharge.Click += LabelCharge_Click;
+            // labelCharge.Click += LabelCharge_Click;
 
             buttonDonate.Click += ButtonDonate_Click;
 
@@ -279,6 +279,13 @@ namespace GHelper
 
             labelBacklight.ForeColor = colorStandard;
             labelBacklight.Click += LabelBacklight_Click;
+
+            labelCharge.Cursor = Cursors.Default;
+            buttonBatteryFull.Cursor = Cursors.Hand;
+            sliderBattery.Touch = false;
+            sliderBattery.Step = 1;
+            sliderBattery.Min = 0;
+            sliderBattery.Max = 100;
 
             panelPerformance.Focus();
             InitVisual();
@@ -588,7 +595,8 @@ namespace GHelper
 
         private void ButtonBatteryFull_Click(object? sender, EventArgs e)
         {
-            BatteryControl.ToggleBatteryLimitFull();
+            BatteryControl.BatteryReport();
+            // BatteryControl.ToggleBatteryLimitFull();
         }
 
         private void ButtonBatteryFull_MouseLeave(object? sender, EventArgs e)
@@ -600,7 +608,8 @@ namespace GHelper
         private void ButtonBatteryFull_MouseEnter(object? sender, EventArgs e)
         {
             batteryFullMouseOver = true;
-            labelCharge.Text = Properties.Strings.BatteryLimitFull;
+            ShowBatteryWear();
+            // labelCharge.Text = Properties.Strings.BatteryLimitFull;
         }
 
         private void SettingsForm_Resize(object? sender, EventArgs e)
@@ -612,7 +621,7 @@ namespace GHelper
         private void PanelBattery_MouseEnter(object? sender, EventArgs e)
         {
             batteryMouseOver = true;
-            ShowBatteryWear();
+            // ShowBatteryWear();
         }
 
         private void PanelBattery_MouseLeave(object? sender, EventArgs e)
@@ -632,7 +641,10 @@ namespace GHelper
 
             if (HardwareControl.batteryHealth != -1)
             {
-                labelCharge.Text = Properties.Strings.BatteryHealth + ": " + Math.Round(HardwareControl.batteryHealth, 1) + "%";
+                var health = Math.Round(HardwareControl.batteryHealth, 1);
+                buttonBatteryFull.Text = (int) health + "%";
+                labelBatteryTitle.Text = Properties.Strings.BatteryHealth + ": " + health + "%";
+                // labelCharge.Text = Properties.Strings.BatteryHealth + ": " + health + "%";
             }
         }
 
@@ -1449,7 +1461,7 @@ namespace GHelper
             gpuControl.KillGPUApps();
         }
 
-        public async void RefreshSensors(bool force = false)
+        public void RefreshSensors(bool force = false)
         {
 
             if (!force && Math.Abs(DateTimeOffset.Now.ToUnixTimeMilliseconds() - lastRefresh) < 2000) return;
@@ -1459,6 +1471,7 @@ namespace GHelper
             string gpuTemp = "";
             string battery = "";
             string charge = "";
+            int capacity = 0;
 
             HardwareControl.ReadSensors();
             Task.Run((Action)PeripheralsProvider.RefreshBatteryForAllDevices);
@@ -1468,6 +1481,7 @@ namespace GHelper
 
             if (HardwareControl.batteryCapacity > 0)
             {
+                capacity = (int) Math.Round(HardwareControl.batteryCapacity, 1);
                 charge = Properties.Strings.BatteryCharge + ": " + HardwareControl.batteryCharge;
             }
 
@@ -1499,8 +1513,19 @@ namespace GHelper
                     if (HardwareControl.midFan is not null)
                         labelMidFan.Text = "Mid " + HardwareControl.midFan;
 
+                    buttonBatteryFull.Text = capacity + "%";
+                    sliderBattery.Value = capacity;
+                    sliderBattery.AccessibleName = labelBatteryTitle.Text = charge;
+                    var power = Program.lpcIo.GetAcPowerUnit();
+                    if (power > 0)
+                        labelCharge.Text = Properties.Strings.ChargerPower + " " + power + "W";
+                    else
+                    {
+                        labelCharge.Text = "";
+                    }
+
                     labelBattery.Text = battery;
-                    if (!batteryMouseOver && !batteryFullMouseOver) labelCharge.Text = charge;
+                    // if (!batteryMouseOver && !batteryFullMouseOver) labelCharge.Text = charge;
 
                     //panelPerformance.AccessibleName = labelPerf.Text + " " + trayTip;
                 });
