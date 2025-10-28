@@ -155,41 +155,22 @@ namespace GHelper.Ryzen
 
             public byte ReadByteDirect(int register)
             {
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x11);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-                Ring0.WriteIoPortByte(ValuePort, (byte)(register >> 8)); // High byte
-
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x10);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-                Ring0.WriteIoPortByte(ValuePort, (byte)(register & 0xFF)); // Low byte
-
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x12);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-
-                byte value = Ring0.ReadIoPortByte(ValuePort);
-
-                return value;
+                WriteByte(0x2E, 0x11);
+                WriteByte(0x2F, (byte)(register >> 8)); // High Byte
+                WriteByte(0x2E, 0x10);
+                WriteByte(0x2F, (byte)(register & 0xFF)); // Low Byte
+                WriteByte(0x2E, 0x12);
+                return ReadByte(0x2F);
             }
 
             public void WriteByteDirect(int register, byte value)
             {
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x11);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-                Ring0.WriteIoPortByte(ValuePort, (byte)(register >> 8)); // High byte
-
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x10);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-                Ring0.WriteIoPortByte(ValuePort, (byte)(register & 0xFF)); // Low byte
-
-                Ring0.WriteIoPortByte(RegisterPort, 0x2E);
-                Ring0.WriteIoPortByte(ValuePort, 0x12);
-                Ring0.WriteIoPortByte(RegisterPort, 0x2F);
-                Ring0.WriteIoPortByte(ValuePort, value); // Low byte
+                WriteByte(0x2E, 0x11);
+                WriteByte(0x2F, (byte)(register >> 8)); // High Byte
+                WriteByte(0x2E, 0x10);
+                WriteByte(0x2F, (byte)(register & 0xFF)); // Low Byte
+                WriteByte(0x2E, 0x12);
+                WriteByte(0x2F, value);
             }
 
             private ushort ReadWord(byte register)
