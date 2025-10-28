@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using System.Diagnostics;
 using System.Management;
 using System.Text.RegularExpressions;
+using GHelper.Ryzen;
 
 namespace GHelper.Input
 {
@@ -337,6 +338,7 @@ namespace GHelper.Input
             if (e.KeyCode == Keys.Capital)
             {
                 capsLock = !capsLock;
+                if (!AppConfig.Is("status_led")) Program.lpcIo.SetStatusLed(LpcIO.StatuLed.CapsLock,  capsLock);
                 Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
             }
             if (e.KeyCode == Keys.NumLock)
@@ -1267,11 +1269,23 @@ namespace GHelper.Input
 
         public static void SetStatusLED(bool status)
         {
+            AppConfig.Set("status_led", status ? 1 : 0);
+            Program.lpcIo.LockStatusLed = !status;
+            Program.lpcIo.SetStatusLed(LpcIO.StatuLed.Power, status);
             Program.acpi.DeviceSet(AsusACPI.StatusLed, status ? 7 : 0, "StatusLED");
         }
 
         public static void InitStatusLed()
         {
+            if (!AppConfig.Is("status_led"))
+            {
+                var isOnline = SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online;
+                var isFull = HardwareControl.batteryCapacity.Equals(100);
+            
+                Program.lpcIo.SetStatusLed(LpcIO.StatuLed.BatteryCharging, isOnline && !isFull);
+                Program.lpcIo.SetStatusLed(LpcIO.StatuLed.BatteryFull, isOnline && isFull);
+            }
+
             if (AppConfig.IsAutoStatusLed()) SetStatusLED(true);
         }
 

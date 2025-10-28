@@ -449,8 +449,8 @@ namespace GHelper
             checkBootSound.CheckedChanged += CheckBootSound_CheckedChanged;
 
             var statusLed = Program.acpi.DeviceGet(AsusACPI.StatusLed);
-            checkStatusLed.Visible = statusLed >= 0;
-            checkStatusLed.Checked = (statusLed > 0);
+            checkStatusLed.Visible = statusLed >= 0 || AppConfig.IsN155A();
+            checkStatusLed.Checked = AppConfig.Is("status_led");
             checkStatusLed.CheckedChanged += CheckLEDStatus_CheckedChanged;
 
             var optimalBrightness = ScreenControl.GetOptimalBrightness();

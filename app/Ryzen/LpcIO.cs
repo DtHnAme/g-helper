@@ -11,6 +11,7 @@ namespace GHelper.Ryzen
         private const byte CHIP_ID_REGISTER = 0x20;
 
         private const ushort GPIO_LED_REGISTER = 0x1601;
+        private const ushort LOCK_LED_REGISTER = 0x0742;
         private const ushort CHARGER_POWER_REGISTER = 0x07C6;
         private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
         private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
@@ -21,6 +22,14 @@ namespace GHelper.Ryzen
         private readonly ushort[] FAN_TACHOMETER_REG = [0x77, 0x7A];
         private readonly ushort[] FAN_PWM_CTRL_REG = [0x4B, 0x4D];
         private readonly ushort[] FAN_MODE_CTRL_REG = [0x4F, 0x4E];
+        
+        public enum StatuLed
+        {
+            Power = 0,
+            BatteryCharging = 1,
+            BatteryFull = 2,
+            CapsLock = 5,
+        }
 
         private readonly Port _port = new(REGISTER_PORTS, VALUE_PORTS);
 
@@ -51,6 +60,12 @@ namespace GHelper.Ryzen
             };
 
             return fanRPM;
+        }
+
+        public bool LockStatusLed
+        {
+            get => _port.ReadByteDirect(LOCK_LED_REGISTER) == 0xEE;
+            set => _port.WriteByteDirect(LOCK_LED_REGISTER, value ? (byte) 0xEE : (byte) 0x00);
         }
 
         public bool FNState
@@ -114,6 +129,16 @@ namespace GHelper.Ryzen
         public int GetAcPowerUnit()
         {
             return _port.ReadByteDirect(CHARGER_POWER_REGISTER);
+        }
+
+        public void SetStatusLed(StatuLed status, bool value)
+        {
+            if (status == StatuLed.Power)
+                value = !value;
+            var mask = 1 << (int) status;
+            var reg = _port.ReadByteDirect(GPIO_LED_REGISTER);
+            reg = (byte)((reg & ~mask) | (value ? 0 : mask));
+            _port.WriteByteDirect(GPIO_LED_REGISTER, reg);
         }
 
         public static string FormatFan(AsusFan fan, int value)
