@@ -11,8 +11,6 @@ namespace GHelper.Ryzen
         private const byte CHIP_ID_REGISTER = 0x20;
 
         private const ushort GPIO_LED_REGISTER = 0x1601;
-        private const ushort PWM_FAN1_REGISTER = 0x1808;
-        private const ushort PWM_FAN2_REGISTER = 0x1809;
         private const ushort CHARGER_POWER_REGISTER = 0x07C6;
         private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
         private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
@@ -21,6 +19,8 @@ namespace GHelper.Ryzen
         private const ushort EC_CMD_REG = 0x30;
         private readonly ushort[] TEMPERATURE_REG = [0x62, 0x6E, 0x6F, 0x70, 0x72];
         private readonly ushort[] FAN_TACHOMETER_REG = [0x77, 0x7A];
+        private readonly ushort[] FAN_PWM_CTRL_REG = [0x4B, 0x4D];
+        private readonly ushort[] FAN_MODE_CTRL_REG = [0x4F, 0x4E];
 
         private readonly Port _port = new(REGISTER_PORTS, VALUE_PORTS);
 
@@ -77,16 +77,28 @@ namespace GHelper.Ryzen
             set => _port.WriteByteDirect(GPIO_LED_REGISTER, (byte) value);
         }
 
-        public int PWMFan1
+        public bool Fan1Manual
         {
-            get => _port.ReadByteDirect(PWM_FAN1_REGISTER);
-            set => _port.WriteByteDirect(PWM_FAN1_REGISTER, (byte) value);
+            get => _port.ReadByteRam(FAN_MODE_CTRL_REG[0]) == 0x40;
+            set => _port.WriteByteRam(FAN_MODE_CTRL_REG[0], value ? (byte) 0x40 : (byte) 0x00);
         }
 
-        public int PWMFan2
+        public bool Fan2Manual
         {
-            get => _port.ReadByteDirect(PWM_FAN2_REGISTER);
-            set => _port.WriteByteDirect(PWM_FAN2_REGISTER, (byte) value);
+            get => _port.ReadByteRam(FAN_MODE_CTRL_REG[1]) == 0x40;
+            set => _port.WriteByteRam(FAN_MODE_CTRL_REG[1], value ? (byte) 0x40 : (byte) 0x00);
+        }
+
+        public int Fan1Duty
+        {
+            get => _port.ReadByteRam(FAN_PWM_CTRL_REG[0]);
+            set => _port.WriteByteRam(FAN_PWM_CTRL_REG[0], (byte) value);
+        }
+
+        public int Fan2Duty
+        {
+            get => _port.ReadByteRam(FAN_PWM_CTRL_REG[1]);
+            set => _port.WriteByteRam(FAN_PWM_CTRL_REG[1], (byte) value);
         }
 
         public int GetCpuTemp()
