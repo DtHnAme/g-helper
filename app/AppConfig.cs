@@ -770,7 +770,7 @@ public static class AppConfig
 
     public static bool IsAutoStatusLed()
     {
-        return Is("auto_status_led");
+        return Get("auto_status_led", 1) == 1;
     }
 
 

@@ -450,7 +450,7 @@ namespace GHelper
 
             var statusLed = Program.acpi.DeviceGet(AsusACPI.StatusLed);
             checkStatusLed.Visible = statusLed >= 0 || AppConfig.IsN155A();
-            checkStatusLed.Checked = AppConfig.Is("status_led");
+            checkStatusLed.Checked = AppConfig.IsAutoStatusLed();
             checkStatusLed.CheckedChanged += CheckLEDStatus_CheckedChanged;
 
             var optimalBrightness = ScreenControl.GetOptimalBrightness();

@@ -23,7 +23,7 @@ namespace GHelper.Ryzen
         private readonly ushort[] FAN_PWM_CTRL_REG = [0x4B, 0x4D];
         private readonly ushort[] FAN_MODE_CTRL_REG = [0x4F, 0x4E];
         
-        public enum StatuLed
+        public enum StatusLed
         {
             Power = 0,
             BatteryCharging = 1,
@@ -131,9 +131,16 @@ namespace GHelper.Ryzen
             return _port.ReadByteDirect(CHARGER_POWER_REGISTER);
         }
 
-        public void SetStatusLed(StatuLed status, bool value)
+        public bool GetStatusLed(StatusLed status)
         {
-            if (status == StatuLed.Power)
+            var reg = _port.ReadByteDirect(GPIO_LED_REGISTER);
+            var val = (status == StatusLed.Power) ? 1 : 0;
+            return (reg & (1 << (int) status)) == val;
+        }
+
+        public void SetStatusLed(StatusLed status, bool value)
+        {
+            if (status == StatusLed.Power)
                 value = !value;
             var mask = 1 << (int) status;
             var reg = _port.ReadByteDirect(GPIO_LED_REGISTER);
