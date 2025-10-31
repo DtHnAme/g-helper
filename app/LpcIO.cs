@@ -154,7 +154,8 @@ public class LpcIO
 
     private class Port(ushort registerPort, ushort valuePort)
     {
-        private readonly ushort EC_RAM_BASE_ADDR = 0x0400;
+        private const ushort EC_RAM_BASE_ADDR = 0x0400;
+        private static int MAX_RETRY = 5;
         private ushort RegisterPort { get; } = registerPort;
         private ushort ValuePort { get; } = valuePort;
         private readonly Ols Ring0 = Program.Ring0;
@@ -184,24 +185,37 @@ public class LpcIO
             WriteByteDirect(EC_RAM_BASE_ADDR + register, value);
         }
 
-        public byte ReadByteDirect(int register)
+        private bool TryWriteRegister(int register)
         {
             WriteByte(0x2E, 0x11);
             WriteByte(0x2F, (byte)(register >> 8)); // High Byte
+            var reg = ReadByte(0x2F) << 8; 
             WriteByte(0x2E, 0x10);
             WriteByte(0x2F, (byte)(register & 0xFF)); // Low Byte
-            WriteByte(0x2E, 0x12);
-            return ReadByte(0x2F);
+            reg |= ReadByte(0x2F);
+            return reg == register;
+        }
+
+        public byte ReadByteDirect(int register)
+        {
+            for (var i = MAX_RETRY; i > 0; i--)
+                if (TryWriteRegister(register))
+                {
+                    WriteByte(0x2E, 0x12);
+                    return ReadByte(0x2F);
+                }
+            return 0;
         }
 
         public void WriteByteDirect(int register, byte value)
         {
-            WriteByte(0x2E, 0x11);
-            WriteByte(0x2F, (byte)(register >> 8)); // High Byte
-            WriteByte(0x2E, 0x10);
-            WriteByte(0x2F, (byte)(register & 0xFF)); // Low Byte
-            WriteByte(0x2E, 0x12);
-            WriteByte(0x2F, value);
+            for (var i = MAX_RETRY; i > 0; i--)
+                if (TryWriteRegister(register))
+                {
+                    WriteByte(0x2E, 0x12);
+                    WriteByte(0x2F, value);
+                    break;
+                }
         }
 
         private ushort ReadWord(byte register)
