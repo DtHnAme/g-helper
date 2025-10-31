@@ -7,7 +7,6 @@ using GHelper.Gpu.NVidia;
 using GHelper.Helpers;
 using System.Diagnostics;
 using System.Management;
-using GHelper.Ryzen;
 
 public static class HardwareControl
 {

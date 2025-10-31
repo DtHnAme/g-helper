@@ -12,7 +12,6 @@ using Ryzen;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using GHelper.Ryzen;
 using static NativeMethods;
 
 namespace GHelper
