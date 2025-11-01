@@ -71,7 +71,7 @@ namespace GHelper.Input
             var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
             var backlight = GetBacklight();
             var brightness = Program.lpcIo.KeyboardBrightness;
-            if (backlight != brightness && brightness is <= 3 and >= 0)
+            if (backlight != brightness && brightness <= 3 && backlightActivity)
             {
                 backlight = UpdateBacklight(onBattery, brightness);
             }
