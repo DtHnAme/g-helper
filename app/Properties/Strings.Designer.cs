@@ -1790,6 +1790,15 @@ namespace GHelper.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Power Led.
+        /// </summary>
+        internal static string PowerLed {
+            get {
+                return ResourceManager.GetString("PowerLed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Power Limits.
         /// </summary>
         internal static string PowerLimits {

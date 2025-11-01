@@ -899,4 +899,7 @@ Do you still want to continue?</value>
   <data name="AcPluginNotCharging" xml:space="preserve">
     <value>Ac plugin but not charging</value>
   </data>
+  <data name="PowerLed" xml:space="preserve">
+    <value>Power Led</value>
+  </data>
 </root>

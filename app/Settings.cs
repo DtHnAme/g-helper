@@ -287,6 +287,12 @@ namespace GHelper
             sliderBattery.Min = 0;
             sliderBattery.Max = 100;
 
+            buttonKeyboardColor.Text = Properties.Strings.PowerLed;
+            buttonKeyboardColor.BackColor = AppConfig.IsAutoStatusLed() ? buttonMain : buttonSecond;
+
+            pictureColor.Visible = false;
+            pictureColor2.Visible = false;
+
             panelPerformance.Focus();
             InitVisual();
         }
@@ -1105,7 +1111,12 @@ namespace GHelper
 
         private void ButtonKeyboardColor_Click(object? sender, EventArgs e)
         {
-            SetColorPicker("aura_color");
+            var status = !AppConfig.IsAutoStatusLed();
+
+            buttonKeyboardColor.BackColor = status ? buttonMain : buttonSecond;
+
+            InputDispatcher.SetStatusLED(status);
+            // SetColorPicker("aura_color");
         }
 
         public void InitAura()

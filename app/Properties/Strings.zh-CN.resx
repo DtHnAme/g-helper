@@ -899,4 +899,7 @@
   <data name="AcPluginNotCharging" xml:space="preserve">
     <value>充电器接入但未在充电</value>
   </data>
+  <data name="PowerLed" xml:space="preserve">
+    <value>电源灯</value>
+  </data>
 </root>
