@@ -253,8 +253,8 @@ namespace GHelper.Mode
             if (!RyzenControl.IsRingExsists()) return;
             if (!AppConfig.IsMode("auto_apply_power")) return;
 
-            int limit_total = AppConfig.GetMode("limit_total");
-            int limit_slow = AppConfig.GetMode("limit_slow", limit_total);
+            int limit_total = PowerLimitByAc(AppConfig.GetMode("limit_total"));
+            int limit_slow = PowerLimitByAc(AppConfig.GetMode("limit_slow", limit_total));
 
             if (limit_total > AsusACPI.MaxTotal) return;
             if (limit_total < AsusACPI.MinTotal) return;
@@ -268,6 +268,16 @@ namespace GHelper.Mode
             var fastResult = SendCommand.set_fast_limit((uint)limit_slow * 1000);
             if (init) Logger.WriteLine($"FAST: {limit_slow} {fastResult}");
 
+        }
+
+        private int PowerLimitByAc(int power)
+        {
+            var ac = Program.lpcIo.GetAcPowerUnit();
+            if (ac is >= 65 and < 100 && power > 35)
+            {
+                power = 35;
+            }
+            return power;
         }
 
         public void SetPower(bool launchAsAdmin = false)
