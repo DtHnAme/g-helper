@@ -409,6 +409,8 @@ namespace GHelper
 
             if (AppConfig.IsN155A())
             {
+                labelSpeed.Visible = false;
+                comboKeyboardSpeed.Visible = false;
                 panelServices.Visible = false;
                 buttonServices.Visible = false;
             }
