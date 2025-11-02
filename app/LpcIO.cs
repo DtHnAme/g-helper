@@ -15,6 +15,7 @@ public class LpcIO
     private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
     private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
 
+    private const ushort EC_RAM_BASE_ADDR = 0x0400;
     private const ushort FN_STATE_REG = 0x05;
     private const ushort EC_CMD_REG = 0x30;
     private readonly ushort[] TEMPERATURE_REG = [0x62, 0x6E, 0x6F, 0x70, 0x72];
@@ -45,20 +46,6 @@ public class LpcIO
     public void Deinitialize()
     {
         _port.DeinitializeOls();
-    }
-
-    public int GetFanRPM(AsusFan fan)
-    {
-        var fanRPM = fan switch
-        {
-            AsusFan.CPU => _port.ReadByteRam(FAN_TACHOMETER_REG[0]) |
-                           _port.ReadByteRam(FAN_TACHOMETER_REG[0] - 1) << 8,
-            AsusFan.GPU => _port.ReadByteRam(FAN_TACHOMETER_REG[1]) |
-                           _port.ReadByteRam(FAN_TACHOMETER_REG[1] - 1) << 8,
-            _ => -1
-        };
-
-        return fanRPM;
     }
 
     public bool LockStatusLed
@@ -115,19 +102,33 @@ public class LpcIO
         set => _port.WriteByteRam(FAN_PWM_CTRL_REG[1], (byte) value);
     }
 
+    private int _fanL, _fanR;
+    public int GetFanRPM(AsusFan fan)
+    {
+        return fan switch
+        {
+            AsusFan.CPU => TryGetValue(FAN_TACHOMETER_REG[0], ref _fanL, true),
+            AsusFan.GPU => TryGetValue(FAN_TACHOMETER_REG[1], ref _fanR, true),
+            _ => 0
+        };
+    }
+
+    private int _cpuTemperature;
     public int GetCpuTemp()
     {
-        return _port.ReadByteRam(TEMPERATURE_REG[3]);
+        return TryGetValue(TEMPERATURE_REG[3], ref _cpuTemperature);
     }
 
+    private int _gpuTemperature;
     public int GetGpuTemp()
     {
-        return _port.ReadByteRam(TEMPERATURE_REG[4]);
+        return TryGetValue(TEMPERATURE_REG[4], ref _gpuTemperature);
     }
 
+    private int _power;
     public int GetAcPowerUnit()
     {
-        return _port.ReadByteDirect(CHARGER_POWER_REGISTER);
+        return TryGetValue(CHARGER_POWER_REGISTER, ref _power, direct: true);
     }
 
     public bool GetStatusLed(StatusLed status)
@@ -152,10 +153,18 @@ public class LpcIO
         return Strings.FanSpeed + ": " + value + "RPM";
     }
 
+    public int TryGetValue(int register, ref int value, bool word = false, bool direct = false)
+    {
+        int offset = direct ? 0 : EC_RAM_BASE_ADDR;
+        int tmp = _port.ReadByteDirect(offset + register, out var valid);
+        if (word) tmp |= _port.ReadByteDirect(offset + register - 1 , out valid) << 8;
+        if (valid)
+            value = tmp;
+        return value;
+    }
+
     private class Port(ushort registerPort, ushort valuePort)
     {
-        private const ushort EC_RAM_BASE_ADDR = 0x0400;
-        private static int MAX_RETRY = 5;
         private ushort RegisterPort { get; } = registerPort;
         private ushort ValuePort { get; } = valuePort;
         private readonly Ols Ring0 = Program.Ring0;
@@ -177,7 +186,12 @@ public class LpcIO
 
         public byte ReadByteRam(int register)
         {
-            return ReadByteDirect(EC_RAM_BASE_ADDR + register);
+            return ReadByteRam(register, out _);
+        }
+
+        public byte ReadByteRam(int register, out bool valid)
+        {
+            return ReadByteDirect(EC_RAM_BASE_ADDR + register, out valid);
         }
 
         public void WriteByteRam(int register, byte value)
@@ -198,24 +212,26 @@ public class LpcIO
 
         public byte ReadByteDirect(int register)
         {
-            for (var i = MAX_RETRY; i > 0; i--)
-                if (TryWriteRegister(register))
-                {
-                    WriteByte(0x2E, 0x12);
-                    return ReadByte(0x2F);
-                }
-            return 0;
+            return ReadByteDirect(register, out _);
+        }
+
+        public byte ReadByteDirect(int register, out bool valid)
+        {
+            valid = TryWriteRegister(register);
+            if (!valid)
+                return 0;
+
+            WriteByte(0x2E, 0x12);
+            return ReadByte(0x2F);
         }
 
         public void WriteByteDirect(int register, byte value)
         {
-            for (var i = MAX_RETRY; i > 0; i--)
-                if (TryWriteRegister(register))
-                {
-                    WriteByte(0x2E, 0x12);
-                    WriteByte(0x2F, value);
-                    break;
-                }
+            if (!TryWriteRegister(register))
+                return;
+
+            WriteByte(0x2E, 0x12);
+            WriteByte(0x2F, value);
         }
 
         private ushort ReadWord(byte register)
