@@ -29,6 +29,7 @@ public class GlobalKeyboardHook
     private static keyboardHookProc? _hookProc = null;
     private static IntPtr _hook = IntPtr.Zero;
     private readonly List<Keys> HookedKeys = [];
+    private readonly HashSet<Keys> PressedKeys = [];
     #endregion
 
     #region Events
@@ -68,10 +69,12 @@ public class GlobalKeyboardHook
         switch (wParam)
         {
             case WM_KEYDOWN or WM_SYSKEYDOWN:
-                KeyDown?.Invoke(this, kea) ;
+                if (PressedKeys.Add(key))
+                    KeyDown?.Invoke(this, kea) ;
                 break;
             case WM_KEYUP or WM_SYSKEYUP:
-                KeyUp?.Invoke(this, kea);
+                if (PressedKeys.Remove(key))
+                    KeyUp?.Invoke(this, kea);
                 break;
         }
         return kea.Handled ? 1 : CallNextHookEx(_hook, code, wParam, ref lParam);
