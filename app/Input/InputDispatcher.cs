@@ -35,8 +35,6 @@ namespace GHelper.Input
         static bool isTUF = AppConfig.IsTUF();
         static bool isN155A = AppConfig.IsN155A();
 
-        static int lastBrightness;
-
         KeyboardListener listener;
         KeyboardHook hook = new KeyboardHook();
         GlobalKeyboardHook globalHook = new GlobalKeyboardHook();
@@ -103,8 +101,6 @@ namespace GHelper.Input
 
         public void Init()
         {
-            lastBrightness = GetBacklight();
-
             globalHook.Install();
 
             if (listener is not null) listener.Dispose();
@@ -1015,18 +1011,14 @@ namespace GHelper.Input
 
         public int UpdateBacklight(bool onBattery, int brightness)
         {
-            if (lastBrightness != brightness)
-            {
-                lastBrightness = brightness;
-                string[] backlightNames =
-                [
-                    Properties.Strings.BacklightOff, Properties.Strings.BacklightLow,
-                    Properties.Strings.BacklightMid, Properties.Strings.BacklightMax
-                ];
-                Program.toast.RunToast(backlightNames[brightness],
-                    brightness > 0 ? ToastIcon.BacklightUp : ToastIcon.BacklightDown);
-                AppConfig.Set(onBattery ? "keyboard_brightness_ac" : "keyboard_brightness", brightness);
-            }
+            string[] backlightNames =
+            [
+                Properties.Strings.BacklightOff, Properties.Strings.BacklightLow,
+                Properties.Strings.BacklightMid, Properties.Strings.BacklightMax
+            ];
+            Program.toast.RunToast(backlightNames[brightness],
+                brightness > 0 ? ToastIcon.BacklightUp : ToastIcon.BacklightDown);
+            AppConfig.Set(onBattery ? "keyboard_brightness_ac" : "keyboard_brightness", brightness);
             return brightness;
         }
         
