@@ -35,9 +35,6 @@ namespace GHelper.Input
         static bool isTUF = AppConfig.IsTUF();
         static bool isN155A = AppConfig.IsN155A();
 
-        static bool capsLock;
-        static bool numLock;
-        static bool padState;
         static int lastBrightness;
 
         KeyboardListener listener;
@@ -106,9 +103,6 @@ namespace GHelper.Input
 
         public void Init()
         {
-            capsLock = Control.IsKeyLocked(Keys.Capital);
-            numLock = Control.IsKeyLocked(Keys.NumLock);
-            padState = GetTouchpadState(false);
             lastBrightness = GetBacklight();
 
             globalHook.Install();
@@ -336,18 +330,18 @@ namespace GHelper.Input
         {
             if (e.KeyCode == Keys.Capital)
             {
-                capsLock = !capsLock;
+                var capsLock = !Control.IsKeyLocked(Keys.Capital);
                 if (!AppConfig.IsAutoStatusLed()) Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock,  capsLock);
                 Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
             }
             if (e.KeyCode == Keys.NumLock)
             {
-                numLock = !numLock;
+                var numLock = !Control.IsKeyLocked(Keys.NumLock);
                 Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff, ToastIcon.CapsLock);
             }
             if (e.KeyCode == Keys.F24)
             {
-                padState = !padState;
+                var padState = !GetTouchpadState();
                 Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
             }
         }
