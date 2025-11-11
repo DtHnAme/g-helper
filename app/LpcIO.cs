@@ -1,9 +1,12 @@
 ﻿using GHelper;
+using GHelper.Fan;
 using GHelper.Properties;
 using Ryzen;
 
 public class LpcIO
 {
+    private const int FAN_PWM_MAX = 0xB7;
+    
     private const ushort REGISTER_PORTS = 0x4E;
     private const ushort VALUE_PORTS = 0x4F;
 
@@ -103,12 +106,27 @@ public class LpcIO
     }
 
     private int _fanL, _fanR;
+    public int GetFan(AsusFan fan)
+    {
+        return FanSensorControl.fanRpm ? GetFanRPM(fan) : GetFanPWM(fan);
+    }
+    
     public int GetFanRPM(AsusFan fan)
     {
         return fan switch
         {
             AsusFan.CPU => TryGetValue(FAN_TACHOMETER_REG[0], ref _fanL, true),
             AsusFan.GPU => TryGetValue(FAN_TACHOMETER_REG[1], ref _fanR, true),
+            _ => 0
+        };
+    }
+
+    public int GetFanPWM(AsusFan fan)
+    {
+        return fan switch
+        {
+            AsusFan.CPU => (int) Math.Round(TryGetValue(FAN_PWM_CTRL_REG[0], ref _fanL) * 100.0f / FAN_PWM_MAX),
+            AsusFan.GPU => (int) Math.Round(TryGetValue(FAN_PWM_CTRL_REG[1], ref _fanR) * 100.0f / FAN_PWM_MAX),
             _ => 0
         };
     }
@@ -150,7 +168,10 @@ public class LpcIO
 
     public static string FormatFan(AsusFan fan, int value)
     {
-        return Strings.FanSpeed + ": " + value + "RPM";
+        if (FanSensorControl.fanRpm)
+            return Strings.FanSpeed + ": " + value + "RPM";
+        else
+            return Strings.FanSpeed + ": " + value + "%";
     }
 
     public int TryGetValue(int register, ref int value, bool word = false, bool direct = false)

@@ -255,8 +255,8 @@ public static class HardwareControl
 
         if (AppConfig.IsN155A())
         {
-            cpuFan = LpcIO.FormatFan(AsusFan.CPU, Program.lpcIo.GetFanRPM(AsusFan.CPU));
-            gpuFan = LpcIO.FormatFan(AsusFan.GPU, Program.lpcIo.GetFanRPM(AsusFan.GPU));
+            cpuFan = LpcIO.FormatFan(AsusFan.CPU, Program.lpcIo.GetFan(AsusFan.CPU));
+            gpuFan = LpcIO.FormatFan(AsusFan.GPU, Program.lpcIo.GetFan(AsusFan.GPU));
         }
         else
         {
