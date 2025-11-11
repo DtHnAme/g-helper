@@ -45,6 +45,7 @@ namespace GHelper.Fan
 
         static int[] GetDefaultMax()
         {
+            if (AppConfig.ContainsModel("N155A")) return new int[3] { 60, 60, DEFAULT_FAN_MAX };
             if (AppConfig.ContainsModel("GA401I")) return new int[3] { 78, 76, DEFAULT_FAN_MAX };
             if (AppConfig.ContainsModel("GA401")) return new int[3] { 71, 73, DEFAULT_FAN_MAX };
             if (AppConfig.ContainsModel("GA402")) return new int[3] { 55, 56, DEFAULT_FAN_MAX };

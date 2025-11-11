@@ -20,8 +20,8 @@ namespace Ryzen
         public static int MaxIGPUUV = AppConfig.Get("max_igpu_uv", 0);
 
         public static int MinTemp => AppConfig.Get("min_temp", 75);
-        public const int MaxTemp = 98;
-        public const int DefaultTemp = 96;
+        public const int MaxTemp = 101;
+        public const int DefaultTemp = 95;
 
         public static int FAMID { get; protected set; }
 
