@@ -189,6 +189,7 @@ public class LpcIO
         private ushort RegisterPort { get; } = registerPort;
         private ushort ValuePort { get; } = valuePort;
         private readonly Ols Ring0 = Program.Ring0;
+        private object _lock = new object();
 
         public void InitializeOls() => Ring0.InitializeOls();
         public void DeinitializeOls() => Ring0.DeinitializeOls();
@@ -238,21 +239,27 @@ public class LpcIO
 
         public byte ReadByteDirect(int register, out bool valid)
         {
-            valid = TryWriteRegister(register);
-            if (!valid)
-                return 0;
+            lock (_lock)
+            {
+                valid = TryWriteRegister(register);
+                if (!valid)
+                    return 0;
 
-            WriteByte(0x2E, 0x12);
-            return ReadByte(0x2F);
+                WriteByte(0x2E, 0x12);
+                return ReadByte(0x2F);
+            }
         }
 
         public void WriteByteDirect(int register, byte value)
         {
-            if (!TryWriteRegister(register))
-                return;
+            lock (_lock)
+            {
+                if (!TryWriteRegister(register))
+                    return;
 
-            WriteByte(0x2E, 0x12);
-            WriteByte(0x2F, value);
+                WriteByte(0x2E, 0x12);
+                WriteByte(0x2F, value);
+            }
         }
 
         private ushort ReadWord(byte register)
