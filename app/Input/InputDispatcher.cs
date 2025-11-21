@@ -12,7 +12,7 @@ namespace GHelper.Input
 
     public class InputDispatcher
     {
-        System.Timers.Timer timer = new System.Timers.Timer(1000);
+        System.Timers.Timer timer = new System.Timers.Timer(200);
         public static bool backlightActivity = true;
         public static bool lidClose = false;
         public static bool tentMode = false;
@@ -66,7 +66,8 @@ namespace GHelper.Input
             var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
             var backlight = GetBacklight();
             var brightness = Program.lpcIo.KeyboardBrightness;
-            if (backlight != brightness && brightness <= 3 && backlightActivity)
+            var fnState = Program.lpcIo.FNState;
+            if (backlight != brightness && brightness <= 3 && backlightActivity && fnState)
             {
                 backlight = UpdateBacklight(onBattery, brightness);
             }
