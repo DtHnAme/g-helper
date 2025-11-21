@@ -91,6 +91,21 @@ namespace GHelper
                     break;
             }
 
+            if (AppConfig.IsN155A())
+            {
+                customActions.Remove("miniled");
+                customActions.Remove("aura");
+                customActions.Remove("touchscreen");
+
+                switch (name)
+                {
+                    case "m1":
+                        customActions[""] = Properties.Strings.PerformanceMode;
+                        customActions.Remove("performance");
+                        break;
+                }
+            }
+
             combo.DropDownStyle = ComboBoxStyle.DropDownList;
             combo.DataSource = new BindingSource(customActions, null);
             combo.DisplayMember = "Value";
@@ -203,6 +218,16 @@ namespace GHelper
                 labelM3.Text = "FN+F4";
                 labelM4.Visible = comboM4.Visible = textM4.Visible = AppConfig.IsM4Button();
                 labelFNF4.Visible = comboFNF4.Visible = textFNF4.Visible = false;
+            }
+
+            if (AppConfig.IsN155A())
+            {
+                labelM1.Text = "FN+Q";
+                labelM4.Text = "FN+G";
+                labelM2.Visible = comboM2.Visible = textM2.Visible = false;
+                labelM3.Visible = comboM3.Visible = textM3.Visible = false;
+                labelM4.Visible = comboM4.Visible = textM4.Visible = true;
+                labelFNC.Visible = comboFNC.Visible = textFNC.Visible = false;
             }
 
             if (AppConfig.IsVivoZenPro())

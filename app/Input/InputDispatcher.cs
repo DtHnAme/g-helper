@@ -13,6 +13,7 @@ namespace GHelper.Input
     public class InputDispatcher
     {
         System.Timers.Timer timer = new System.Timers.Timer(200);
+        System.Timers.Timer fnTimer = new System.Timers.Timer(200);
         public static bool backlightActivity = true;
         public static bool lidClose = false;
         public static bool tentMode = false;
@@ -39,6 +40,8 @@ namespace GHelper.Input
         KeyboardHook hook = new KeyboardHook();
         GlobalKeyboardHook globalHook = new GlobalKeyboardHook();
 
+        private bool fnPressed = false;
+
         public InputDispatcher()
         {
 
@@ -50,14 +53,21 @@ namespace GHelper.Input
 
             hook.KeyPressed += new EventHandler<KeyPressedEventArgs>(KeyPressed);
             globalHook.KeyDown += new KeyEventHandler(KeyDown);
+            globalHook.KeyUp += new KeyEventHandler(KeyUp);
 
             globalHook.RegisterHookKeys(Keys.Capital);
             globalHook.RegisterHookKeys(Keys.NumLock);
+            // Fn Keys
             globalHook.RegisterHookKeys(Keys.F24);
+            globalHook.RegisterHookKeys(Keys.Q);
+            globalHook.RegisterHookKeys(Keys.G);
+            globalHook.RegisterHookKeys(Keys.V);
 
             RegisterKeys();
 
             timer.Elapsed += Timer_Elapsed;
+
+            fnTimer.Elapsed += (_, _) => fnPressed = Program.lpcIo.FNState;
 
         }
 
@@ -66,8 +76,7 @@ namespace GHelper.Input
             var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
             var backlight = GetBacklight();
             var brightness = Program.lpcIo.KeyboardBrightness;
-            var fnState = Program.lpcIo.FNState;
-            if (backlight != brightness && brightness <= 3 && backlightActivity && fnState)
+            if (backlight != brightness && brightness <= 3 && backlightActivity && fnPressed)
             {
                 backlight = UpdateBacklight(onBattery, brightness);
             }
@@ -134,6 +143,7 @@ namespace GHelper.Input
             timer.Enabled = AppConfig.Get("keyboard_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online ||
                             AppConfig.Get("keyboard_ac_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ||
                             isN155A;
+            fnTimer.Enabled = isN155A;
         }
 
         private static ModifierKeys GetModifierKeys(string configKey, ModifierKeys defaultModifiers)
@@ -341,6 +351,36 @@ namespace GHelper.Input
                 var padState = !GetTouchpadState();
                 Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
             }
+
+            if (fnPressed)
+                FnKeyDownUp(sender, e, true);
+        }
+        
+        public void KeyUp(object sender, KeyEventArgs e)
+        {
+            if (fnPressed)
+                FnKeyDownUp(sender, e, false);
+        }
+
+        public void FnKeyDownUp(object sender, KeyEventArgs e, bool keyDown)
+        {
+            if (keyDown)
+            {
+                var name = e.KeyCode switch
+                {
+                    Keys.Q => "m1",
+                    Keys.G => "m4",
+                    Keys.V => "fnv",
+                    _ => ""
+                };
+                KeyProcess(name);
+            }
+
+            e.Handled = e.KeyCode switch
+            {
+                Keys.Q or Keys.G or Keys.V => true,
+                _ => e.Handled
+            };
         }
         
         public void KeyPressed(object sender, KeyPressedEventArgs e)
@@ -585,6 +625,8 @@ namespace GHelper.Input
 
             if (action is null || action.Length <= 1)
             {
+                if (name == "m1" && isN155A)
+                    action = "performance";
                 if (name == "m4")
                     action = "ghelper";
                 if (name == "fnf4")
