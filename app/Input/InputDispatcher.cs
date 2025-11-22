@@ -59,7 +59,7 @@ namespace GHelper.Input
             globalHook.RegisterHookKeys(Keys.NumLock);
             // Fn Keys
             globalHook.RegisterHookKeys(Keys.F24);
-            globalHook.RegisterHookKeys(Keys.Q);
+            globalHook.RegisterHookKeys(Keys.R);
             globalHook.RegisterHookKeys(Keys.G);
             globalHook.RegisterHookKeys(Keys.V);
 
@@ -368,7 +368,7 @@ namespace GHelper.Input
             {
                 var name = e.KeyCode switch
                 {
-                    Keys.Q => "m1",
+                    Keys.R => "m1",
                     Keys.G => "m4",
                     Keys.V => "fnv",
                     _ => ""
@@ -378,7 +378,7 @@ namespace GHelper.Input
 
             e.Handled = e.KeyCode switch
             {
-                Keys.Q or Keys.G or Keys.V => true,
+                Keys.R or Keys.G or Keys.V => true,
                 _ => e.Handled
             };
         }

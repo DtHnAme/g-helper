@@ -222,7 +222,7 @@ namespace GHelper
 
             if (AppConfig.IsN155A())
             {
-                labelM1.Text = "FN+Q";
+                labelM1.Text = "FN+R";
                 labelM4.Text = "FN+G";
                 labelM2.Visible = comboM2.Visible = textM2.Visible = false;
                 labelM3.Visible = comboM3.Visible = textM3.Visible = false;
