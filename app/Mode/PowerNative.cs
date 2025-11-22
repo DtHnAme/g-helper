@@ -91,7 +91,6 @@ namespace GHelper.Mode
                 { POWER_SILENT, "Best Power Efficiency" },
                 { POWER_BALANCED, "Balanced" },
                 { POWER_TURBO, "Best Performance" },
-                { PLAN_HIGH_PERFORMANCE, "High Performance Plan"},
             };
         static Guid GetActiveScheme()
         {
@@ -188,7 +187,7 @@ namespace GHelper.Mode
             // Skipping power modes
             if (overlays.Contains(scheme)) return;
 
-            if (scheme is null) scheme = PLAN_BALANCED;
+            if (scheme is null) return;
             var activeScheme = GetActiveScheme().ToString();
             if (activeScheme == scheme) return;
 
