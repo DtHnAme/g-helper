@@ -1301,8 +1301,6 @@ namespace GHelper.Input
             Program.lpcIo.LockStatusLed = !status;
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.Power, status);
             Program.acpi.DeviceSet(AsusACPI.StatusLed, status ? 7 : 0, "StatusLED");
-            // var enabled = Program.lpcIo.GetStatusLed(LpcIO.StatusLed.Power);
-            // Debug.WriteLine("StatusLED Power: " + enabled);
         }
 
         public static void InitStatusLed()
@@ -1313,6 +1311,8 @@ namespace GHelper.Input
             if (auto) return;
             var isOnline = SystemInformation.PowerStatus.PowerLineStatus.Equals(PowerLineStatus.Online);
             var isFull = HardwareControl.batteryCapacity.Equals(100);
+            var isKeyLocked = Control.IsKeyLocked(Keys.CapsLock);
+            Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock, isKeyLocked);
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.BatteryCharging, isOnline && !isFull);
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.BatteryFull, isOnline && isFull);
         }
