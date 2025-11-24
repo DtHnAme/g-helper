@@ -13,7 +13,6 @@ namespace GHelper.Input
     public class InputDispatcher
     {
         System.Timers.Timer timer = new System.Timers.Timer(200);
-        System.Timers.Timer fnTimer = new System.Timers.Timer(200);
         public static bool backlightActivity = true;
         public static bool lidClose = false;
         public static bool tentMode = false;
@@ -40,8 +39,6 @@ namespace GHelper.Input
         KeyboardHook hook = new KeyboardHook();
         GlobalKeyboardHook globalHook = new GlobalKeyboardHook();
 
-        private bool fnPressed = false;
-
         public InputDispatcher()
         {
 
@@ -67,8 +64,6 @@ namespace GHelper.Input
 
             timer.Elapsed += Timer_Elapsed;
 
-            fnTimer.Elapsed += (_, _) => fnPressed = Program.lpcIo.FNState;
-
         }
 
         private void Timer_Elapsed(object? sender, System.Timers.ElapsedEventArgs e)
@@ -76,6 +71,7 @@ namespace GHelper.Input
             var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
             var backlight = GetBacklight();
             var brightness = Program.lpcIo.KeyboardBrightness;
+            var fnPressed = Program.lpcIo.FNState;
             if (backlight != brightness && brightness <= 3 && backlightActivity && fnPressed)
             {
                 backlight = UpdateBacklight(onBattery, brightness);
@@ -143,7 +139,6 @@ namespace GHelper.Input
             timer.Enabled = AppConfig.Get("keyboard_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online ||
                             AppConfig.Get("keyboard_ac_timeout") > 0 && SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ||
                             isN155A;
-            fnTimer.Enabled = isN155A;
         }
 
         private static ModifierKeys GetModifierKeys(string configKey, ModifierKeys defaultModifiers)
@@ -352,12 +347,14 @@ namespace GHelper.Input
                 Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
             }
 
+            var fnPressed = Program.lpcIo.FNState;
             if (fnPressed)
                 FnKeyDownUp(sender, e, true);
         }
         
         public void KeyUp(object sender, KeyEventArgs e)
         {
+            var fnPressed = Program.lpcIo.FNState;
             if (fnPressed)
                 FnKeyDownUp(sender, e, false);
         }
