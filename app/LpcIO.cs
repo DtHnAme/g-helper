@@ -20,6 +20,8 @@ public class LpcIO
 
     private const ushort EC_RAM_BASE_ADDR = 0x0400;
     private const ushort FN_STATE_REG = 0x05;
+    private const ushort KEYBOARD_STATE_REG = 0x11;
+    private const ushort PERFORMANCE_MODE_REG = 0xB1;
     private const ushort EC_CMD_REG = 0x30;
     private readonly ushort[] TEMPERATURE_REG = [0x62, 0x6E, 0x6F, 0x70, 0x72];
     private readonly ushort[] FAN_TACHOMETER_REG = [0x77, 0x7A];
@@ -51,6 +53,12 @@ public class LpcIO
         _port.DeinitializeOls();
     }
 
+    public int PerformanceMode
+    {
+        get => _port.ReadByteRam(PERFORMANCE_MODE_REG);
+        set => _port.WriteByteRam(PERFORMANCE_MODE_REG, (byte) value);
+    }
+
     public bool LockStatusLed
     {
         get => _port.ReadByteDirect(LOCK_LED_REGISTER) == 0xEE;
@@ -59,8 +67,14 @@ public class LpcIO
 
     public bool FNState
     {
-        get => _port.ReadByteRam(FN_STATE_REG) != 0;
+        get => (_port.ReadByteRam(FN_STATE_REG) & 1) != 0;
         set => _port.WriteByteRam(FN_STATE_REG, value ? (byte) 1 : (byte) 0);
+    }
+
+    public bool KeyboardDisabled
+    {
+        get => (_port.ReadByteRam(KEYBOARD_STATE_REG) & 1) != 0;
+        set => _port.WriteByteRam(KEYBOARD_STATE_REG, value ? (byte) 1 : (byte) 0);
     }
 
     public int KeyboardBrightness
