@@ -14,6 +14,8 @@ namespace GHelper.Mode
         private static int customPower = 0;
         private static bool customTemp = false;
 
+        private static bool isN155A = AppConfig.IsN155A();
+
         private int _cpuUV = 0;
         private int _igpuUV = 0;
         private bool _ryzenPower = false;
@@ -26,6 +28,11 @@ namespace GHelper.Mode
             reapplyTimer = new System.Timers.Timer(AppConfig.GetMode("reapply_time", 30) * 1000);
             reapplyTimer.Enabled = false;
             reapplyTimer.Elapsed += ReapplyTimer_Elapsed;
+            
+            if (isN155A)
+            {
+                AppConfig.Set("mode_delay", 500);
+            }
         }
 
 
@@ -59,9 +66,9 @@ namespace GHelper.Mode
             PowerNative.SetPowerMode(Modes.GetCurrentBase());
         }
 
-        public void Toast()
+        public void Toast(bool isUser = false)
         {
-            Program.toast.RunToast(Modes.GetCurrentName(), SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ? ToastIcon.Charger : ToastIcon.Battery, false);
+            Program.toast.RunToast(Modes.GetCurrentName(), SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Online ? ToastIcon.Charger : ToastIcon.Battery, isUser);
         }
 
         public void SetPerformanceMode(int mode = -1, bool notify = false)
@@ -152,7 +159,7 @@ namespace GHelper.Mode
                 modeToggleTimer.Stop();
                 modeToggleTimer.Start();
                 Modes.SetCurrent(Modes.GetNext(back));
-                Toast();
+                Toast(true);
             }
             else
             {
@@ -272,10 +279,11 @@ namespace GHelper.Mode
 
         private int PowerLimitByAc(int power)
         {
+            if (!isN155A) return power;
             var ac = Program.lpcIo.GetAcPowerUnit();
             if (ac is >= 65 and < 100 && power > 35)
             {
-                power = 35;
+                power = 30;
             }
             return power;
         }
