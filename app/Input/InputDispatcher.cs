@@ -1058,6 +1058,7 @@ namespace GHelper.Input
             ];
             Program.toast.RunToast(backlightNames[brightness],
                 brightness > 0 ? ToastIcon.BacklightUp : ToastIcon.BacklightDown);
+            Program.settingsForm.UpdateBacklight(brightness);
             AppConfig.Set(onBattery ? "keyboard_brightness_ac" : "keyboard_brightness", brightness);
             return brightness;
         }

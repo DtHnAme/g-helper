@@ -1126,11 +1126,14 @@ namespace GHelper
             Aura.SetColor(AppConfig.Get("aura_color"));
             Aura.SetColor2(AppConfig.Get("aura_color2"));
 
+            string[] backlightNames =
+            [
+                Properties.Strings.BacklightOff, Properties.Strings.BacklightLow,
+                Properties.Strings.BacklightMid, Properties.Strings.BacklightMax
+            ];
             comboKeyboard.DropDownStyle = ComboBoxStyle.DropDownList;
-            comboKeyboard.DataSource = new BindingSource(Aura.GetModes(), null);
-            comboKeyboard.DisplayMember = "Value";
-            comboKeyboard.ValueMember = "Key";
-            comboKeyboard.SelectedValue = Aura.Mode;
+            comboKeyboard.DataSource = new BindingSource(backlightNames, null);
+            comboKeyboard.SelectedIndex = InputDispatcher.GetBacklight();
             comboKeyboard.SelectedValueChanged += ComboKeyboard_SelectedValueChanged;
 
 
@@ -1258,10 +1261,21 @@ namespace GHelper
             Program.toast.RunToast(comboKeyboard.GetItemText(comboKeyboard.SelectedItem), ToastIcon.BacklightUp);
         }
 
+        public void UpdateBacklight(int value)
+        {
+            Invoke(delegate
+            {
+                comboKeyboard.SelectedIndex = value;
+            });
+        }
+
         private void ComboKeyboard_SelectedValueChanged(object? sender, EventArgs e)
         {
-            AppConfig.Set("aura_mode", (int)comboKeyboard.SelectedValue);
-            SetAura();
+            var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
+
+            AppConfig.Set(onBattery ? "keyboard_brightness_ac" : "keyboard_brightness", comboKeyboard.SelectedIndex);
+
+            Aura.ApplyBrightness(comboKeyboard.SelectedIndex, "ComboKeyboard");
         }
 
 
