@@ -296,7 +296,7 @@ namespace GHelper.Input
         {
             int brightness = -1;
 
-            if (isTUF) brightness = ScreenBrightness.Get();
+            if (isTUF || isN155A) brightness = ScreenBrightness.Get();
             if (AppConfig.SwappedBrightness() && !hotkey) up = !up;
 
             int step = AppConfig.Get("brightness_step", 10);
@@ -308,7 +308,7 @@ namespace GHelper.Input
 
             Program.acpi.DeviceSet(AsusACPI.UniversalControl, up ? AsusACPI.Brightness_Up : AsusACPI.Brightness_Down, "Brightness");
 
-            if (isTUF)
+            if (isTUF || isN155A)
             {
                 if (AppConfig.SwappedBrightness()) return;
                 if (!up && brightness <= 0) return;
