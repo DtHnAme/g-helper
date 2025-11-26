@@ -14,7 +14,8 @@ public class LpcIO
 
     private const ushort GPIO_LED_REGISTER = 0x1601;
     private const ushort LOCK_LED_REGISTER = 0x0742;
-    private const ushort CHARGER_POWER_REGISTER = 0x07C6;
+    private const ushort CHARGER_POWER_C1_REGISTER = 0x07C0;
+    private const ushort CHARGER_POWER_C2_REGISTER = 0x07C6;
     private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
     private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
 
@@ -158,9 +159,12 @@ public class LpcIO
     }
 
     private int _power;
-    public int GetAcPowerUnit()
+    public int GetTypeCChargerPower()
     {
-        return TryGetValue(CHARGER_POWER_REGISTER, ref _power, direct: true);
+        return Math.Max(
+            TryGetValue(CHARGER_POWER_C1_REGISTER, ref _power, direct: true), 
+            TryGetValue(CHARGER_POWER_C2_REGISTER, ref _power, direct: true)
+        );
     }
 
     public bool GetStatusLed(StatusLed status)

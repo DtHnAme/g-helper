@@ -1527,7 +1527,7 @@ namespace GHelper
                     buttonBatteryFull.Text = capacity + "%";
                     sliderBattery.Value = capacity;
                     sliderBattery.AccessibleName = labelBatteryTitle.Text = charge;
-                    var power = Program.lpcIo.GetAcPowerUnit();
+                    var power = Program.lpcIo.GetTypeCChargerPower();
                     if (power > 0)
                         labelCharge.Text = Properties.Strings.ChargerPower + " " + power + "W";
                     else

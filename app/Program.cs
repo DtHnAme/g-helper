@@ -263,7 +263,7 @@ namespace GHelper
 
             if (powerChanged)
             {
-                var power = lpcIo.GetAcPowerUnit();
+                var power = lpcIo.GetTypeCChargerPower();
                 if (power > 0) toast.RunToast(Properties.Strings.ChargerPower + " " + power + "W", ToastIcon.Charger, false);
                 if (power is < 65 and > 0) toast.RunToast(Properties.Strings.AcPluginNotCharging, ToastIcon.Charger, false);
             }

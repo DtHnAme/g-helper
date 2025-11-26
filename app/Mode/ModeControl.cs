@@ -280,7 +280,7 @@ namespace GHelper.Mode
         private int PowerLimitByAc(int power)
         {
             if (!isN155A) return power;
-            var ac = Program.lpcIo.GetAcPowerUnit();
+            var ac = Program.lpcIo.GetTypeCChargerPower();
             if (ac is >= 65 and < 100 && power > 35)
             {
                 power = 30;
