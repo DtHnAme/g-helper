@@ -22,9 +22,9 @@ namespace GHelper.Gpu
 
         public void InitGPUMode()
         {
-            if (AppConfig.NoGpu())
+            if (AppConfig.NoGpu() || AppConfig.IsN155A())
             {
-                settings.HideGPUModes(false); 
+                settings.HideGPUModes(GPUDeviceControl.IsExternalGpu); 
                 return;
             }
 

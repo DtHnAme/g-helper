@@ -227,7 +227,7 @@ public static class HardwareControl
 
     public static float? GetGPUTemp()
     {
-        if (AppConfig.IsN155A()) return Program.lpcIo.GetGpuTemp();
+        if (AppConfig.IsN155A() && !GPUDeviceControl.IsExternalGpu) return Program.lpcIo.GetGpuTemp();
         try
         {
             gpuTemp = GpuControl?.GetCurrentTemperature();
@@ -255,8 +255,9 @@ public static class HardwareControl
 
         if (AppConfig.IsN155A())
         {
+            var fanValue = GPUDeviceControl.IsExternalGpu ? (int) GpuControl?.GetCurrentFanSpeed(FanSensorControl.fanRpm)! : Program.lpcIo.GetFan(AsusFan.GPU);
             cpuFan = LpcIO.FormatFan(AsusFan.CPU, Program.lpcIo.GetFan(AsusFan.CPU));
-            gpuFan = LpcIO.FormatFan(AsusFan.GPU, Program.lpcIo.GetFan(AsusFan.GPU));
+            gpuFan = LpcIO.FormatFan(AsusFan.GPU, fanValue);
         }
         else
         {

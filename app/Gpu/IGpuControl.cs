@@ -5,7 +5,9 @@ public  interface IGpuControl : IDisposable {
     bool IsValid { get; }
     public string FullName { get; }
     int? GetCurrentTemperature();
+    int? GetCurrentFanSpeed(bool rpm);
     int? GetGpuUse();
+    int? GetRunningApps();
     void KillGPUApps();
 
 }

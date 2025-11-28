@@ -102,6 +102,21 @@ public class AmdGpuControl : IGpuControl
         return temperatureSensor.Value;
     }
 
+    public int? GetCurrentFanSpeed(bool rpm)
+    {
+        if (!IsValid)
+            return -1;
+
+        if (ADL2_New_QueryPMLogData_Get(_adlContextHandle, _internalDiscreteAdapter.AdapterIndex, out ADLPMLogDataOutput adlpmLogDataOutput) != Adl2.ADL_SUCCESS)
+            return 0;
+
+        var type = rpm ? ADLSensorType.PMLOG_FAN_RPM : ADLSensorType.PMLOG_FAN_PERCENTAGE;
+        ADLSingleSensorData fanSpeed = adlpmLogDataOutput.Sensors[(int)type];
+        if (fanSpeed.Supported == 0)
+            return -1;
+
+        return fanSpeed.Value;
+    }
 
     public int? GetGpuUse()
     {
@@ -287,6 +302,29 @@ public class AmdGpuControl : IGpuControl
             }
 
         }
+    }
+
+    public int? GetRunningApps()
+    {
+        if (!IsValid) return -1;
+        
+        var appCount = 0;
+
+        try
+        {
+            // Get switchable graphics applications information
+            var result = ADL2_SwitchableGraphics_Applications_Get(_adlContextHandle, 2, out appCount, out _);
+            if (result != 0)
+            {
+                throw new Exception("Failed to get switchable graphics applications. Error code: " + result);
+            }
+        }
+        catch (Exception e)
+        {
+            // ignored
+        }
+
+        return appCount;
     }
 
 

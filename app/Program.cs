@@ -98,6 +98,7 @@ namespace GHelper
             Application.EnableVisualStyles();
 
             HardwareControl.RecreateGpuControl();
+            GPUDeviceControl.Initialize();
             RyzenControl.Init();
 
             trayIcon = new NotifyIcon

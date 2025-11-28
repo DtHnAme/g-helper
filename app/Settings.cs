@@ -203,6 +203,9 @@ namespace GHelper
             buttonUltimate.MouseMove += ButtonUltimate_MouseHover;
             buttonUltimate.MouseLeave += ButtonGPU_MouseLeave;
 
+            buttonStopGPU.MouseMove += ButtonStopGPU_MouseMove;
+            buttonStopGPU.MouseLeave += ButtonGPU_MouseLeave;
+
             tableGPU.MouseMove += ButtonXGM_MouseMove;
             tableGPU.MouseLeave += ButtonGPU_MouseLeave;
 
@@ -935,6 +938,10 @@ namespace GHelper
 
         }
 
+        private void ButtonStopGPU_MouseMove(object? sender, EventArgs e)
+        {
+            labelTipGPU.Text = "Running Process: " + HardwareControl.GpuControl?.GetRunningApps();
+        }
 
         private void ButtonScreenAuto_Click(object? sender, EventArgs e)
         {
@@ -1530,7 +1537,8 @@ namespace GHelper
                 {
                     labelCPUFan.Text = "CPU" + cpuTemp + " " + HardwareControl.cpuFan;
                     labelGPUFan.Text = "GPU" + gpuTemp + " " + HardwareControl.gpuFan;
-                    if (HardwareControl.gpuFan is not null && AppConfig.NoGpu())
+                    labelMidFan.Text = "";
+                    if (HardwareControl.gpuFan is not null && AppConfig.NoGpu() || !GPUDeviceControl.IsExternalGpu)
                     {
                         labelMidFan.Text = "GPU" + gpuTemp + " " + HardwareControl.gpuFan;
                     }
@@ -1729,6 +1737,12 @@ namespace GHelper
 
         public void VisualiseGPUMode(int GPUMode = -1)
         {
+            if (AppConfig.IsN155A())
+            {
+                VisualiseIcon();
+                return;
+            }
+
             if (AppConfig.IsAlly())
             {
                 tableGPU.Visible = false;

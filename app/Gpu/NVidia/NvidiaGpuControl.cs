@@ -46,6 +46,23 @@ public class NvidiaGpuControl : IGpuControl
         return gpuSensor?.CurrentTemperature;
     }
 
+    public int? GetCurrentFanSpeed(bool rpm)
+    {
+        if (!IsValid) return -1;
+
+        PhysicalGPU internalGpu = _internalGpu!;
+        GPUCoolerInformation? coolerInformation = internalGpu.CoolerInformation;
+
+        try
+        {
+            return rpm ? coolerInformation.CurrentFanSpeedInRPM : coolerInformation.CurrentFanSpeedLevel;
+        }
+        catch
+        {
+            return 0;
+        }
+    }
+
     public void Dispose()
     {
     }
@@ -76,6 +93,24 @@ public class NvidiaGpuControl : IGpuControl
         }
 
         //GeneralApi.RestartDisplayDriver();
+    }
+
+    public int? GetRunningApps()
+    {
+        if (!IsValid) return -1;
+        PhysicalGPU internalGpu = _internalGpu!;
+
+        var appCount = 0;
+        try
+        {
+            appCount = internalGpu.GetActiveApplications().Length;
+        }
+        catch (Exception ex)
+        {
+            Logger.WriteLine(ex.Message);
+        }
+
+        return appCount;
     }
 
 
@@ -221,6 +256,9 @@ public class NvidiaGpuControl : IGpuControl
     {
         try
         {
+            if (AppConfig.IsN155A())
+                return PhysicalGPU.GetPhysicalGPUs().First();
+            
             return PhysicalGPU
                 .GetPhysicalGPUs()
                 .FirstOrDefault(gpu => gpu.SystemType == SystemType.Laptop);
