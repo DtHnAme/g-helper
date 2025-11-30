@@ -665,7 +665,7 @@ namespace GHelper.Input
                     KeyboardHook.KeyPress(Keys.MediaNextTrack);
                     break;
                 case "screenshot":
-                    KeyboardHook.KeyPress(Keys.Snapshot);
+                    KeyboardHook.KeyKeyKeyPress(Keys.LShiftKey, Keys.LWin, Keys.S, 50);
                     break;
                 case "lock":
                     Logger.WriteLine("Screen lock");
