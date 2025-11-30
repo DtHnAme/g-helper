@@ -902,4 +902,10 @@ Do you still want to continue?</value>
   <data name="PowerLed" xml:space="preserve">
     <value>Power Led</value>
   </data>
+  <data name="NextSong" xml:space="preserve">
+    <value>Next Song</value>
+  </data>
+  <data name="PreviousSong" xml:space="preserve">
+    <value>Previous Song</value>
+  </data>
 </root>

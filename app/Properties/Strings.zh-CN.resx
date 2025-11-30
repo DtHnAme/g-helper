@@ -902,4 +902,10 @@
   <data name="PowerLed" xml:space="preserve">
     <value>电源灯</value>
   </data>
+  <data name="NextSong" xml:space="preserve">
+    <value>下一曲</value>
+  </data>
+  <data name="PreviousSong" xml:space="preserve">
+    <value>上一曲</value>
+  </data>
 </root>

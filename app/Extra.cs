@@ -52,45 +52,7 @@ namespace GHelper
                 customActions.Add("controller", "Controller Mode");
             }
 
-            switch (name)
-            {
-                case "m1":
-                    customActions[""] = Properties.Strings.VolumeDown;
-                    break;
-                case "m2":
-                    customActions[""] = Properties.Strings.VolumeUp;
-                    break;
-                case "m3":
-                    customActions[""] = Properties.Strings.MuteMic;
-                    customActions.Remove("micmute");
-                    break;
-                case "m4":
-                    customActions[""] = Properties.Strings.OpenGHelper;
-                    customActions.Remove("ghelper");
-                    break;
-                case "fnf4":
-                    customActions[""] = Properties.Strings.ToggleAura;
-                    customActions.Remove("aura");
-                    break;
-                case "fnc":
-                    customActions[""] = Properties.Strings.ToggleFnLock;
-                    customActions.Remove("fnlock");
-                    break;
-                case "fnv":
-                    customActions[""] = Properties.Strings.VisualMode;
-                    customActions.Remove("visual");
-                    break;
-                case "fne":
-                    customActions[""] = "Calculator";
-                    break;
-                case "paddle":
-                    customActions[""] = EMPTY;
-                    break;
-                case "cc":
-                    customActions[""] = EMPTY;
-                    break;
-            }
-
+            
             if (AppConfig.IsN155A())
             {
                 customActions.Remove("miniled");
@@ -100,8 +62,66 @@ namespace GHelper
                 switch (name)
                 {
                     case "m1":
+                        customActions[""] = Properties.Strings.PreviousSong;
+                        break;
+                    case "m2":
+                        customActions[""] = Properties.Strings.PlayPause;
+                        break;
+                    case "m3":
+                        customActions[""] = Properties.Strings.NextSong;
+                        break;
+                    case "m4":
+                        customActions[""] = Properties.Strings.OpenGHelper;
+                        customActions.Remove("ghelper");
+                        break;
+                    case "fnc":
                         customActions[""] = Properties.Strings.PerformanceMode;
                         customActions.Remove("performance");
+                        break;
+                    case "fnv":
+                        customActions[""] = Properties.Strings.MuteMic;
+                        customActions.Remove("micmute");
+                        break;
+                }
+            }
+            else
+            {
+                switch (name)
+                {
+                    case "m1":
+                        customActions[""] = Properties.Strings.VolumeDown;
+                        break;
+                    case "m2":
+                        customActions[""] = Properties.Strings.VolumeUp;
+                        break;
+                    case "m3":
+                        customActions[""] = Properties.Strings.MuteMic;
+                        customActions.Remove("micmute");
+                        break;
+                    case "m4":
+                        customActions[""] = Properties.Strings.OpenGHelper;
+                        customActions.Remove("ghelper");
+                        break;
+                    case "fnf4":
+                        customActions[""] = Properties.Strings.ToggleAura;
+                        customActions.Remove("aura");
+                        break;
+                    case "fnc":
+                        customActions[""] = Properties.Strings.ToggleFnLock;
+                        customActions.Remove("fnlock");
+                        break;
+                    case "fnv":
+                        customActions[""] = Properties.Strings.VisualMode;
+                        customActions.Remove("visual");
+                        break;
+                    case "fne":
+                        customActions[""] = "Calculator";
+                        break;
+                    case "paddle":
+                        customActions[""] = EMPTY;
+                        break;
+                    case "cc":
+                        customActions[""] = EMPTY;
                         break;
                 }
             }
@@ -222,12 +242,17 @@ namespace GHelper
 
             if (AppConfig.IsN155A())
             {
-                labelM1.Text = "FN+R";
+                labelM1.Text = "FN+Z";
+                labelM2.Text = "FN+X";
+                labelM3.Text = "FN+C";
                 labelM4.Text = "FN+G";
-                labelM2.Visible = comboM2.Visible = textM2.Visible = false;
-                labelM3.Visible = comboM3.Visible = textM3.Visible = false;
+                labelFNC.Text = "FN+R";
+
+                labelM1.Visible = comboM1.Visible = textM1.Visible = true;
+                labelM2.Visible = comboM2.Visible = textM2.Visible = true;
+                labelM3.Visible = comboM3.Visible = textM3.Visible = true;
                 labelM4.Visible = comboM4.Visible = textM4.Visible = true;
-                labelFNC.Visible = comboFNC.Visible = textFNC.Visible = false;
+                labelFNC.Visible = comboFNC.Visible = textFNC.Visible = true;
             }
 
             if (AppConfig.IsVivoZenPro())

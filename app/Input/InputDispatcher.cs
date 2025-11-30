@@ -58,6 +58,9 @@ namespace GHelper.Input
             globalHook.RegisterHookKeys(Keys.F24);
             globalHook.RegisterHookKeys(Keys.R);
             globalHook.RegisterHookKeys(Keys.G);
+            globalHook.RegisterHookKeys(Keys.Z);
+            globalHook.RegisterHookKeys(Keys.X);
+            globalHook.RegisterHookKeys(Keys.C);
             globalHook.RegisterHookKeys(Keys.V);
 
             RegisterKeys();
@@ -365,19 +368,18 @@ namespace GHelper.Input
             {
                 var name = e.KeyCode switch
                 {
-                    Keys.R => "m1",
+                    Keys.Z => "m1",
+                    Keys.X => "m2",
+                    Keys.C => "m3",
                     Keys.G => "m4",
+                    Keys.R => "fnc",
                     Keys.V => "fnv",
                     _ => ""
                 };
                 KeyProcess(name);
             }
 
-            e.Handled = e.KeyCode switch
-            {
-                Keys.R or Keys.G or Keys.V => true,
-                _ => e.Handled
-            };
+            e.Handled = true;
         }
         
         public void KeyPressed(object sender, KeyPressedEventArgs e)
@@ -622,8 +624,6 @@ namespace GHelper.Input
 
             if (action is null || action.Length <= 1)
             {
-                if (name == "m1" && isN155A)
-                    action = "performance";
                 if (name == "m4")
                     action = "ghelper";
                 if (name == "fnf4")
@@ -638,6 +638,16 @@ namespace GHelper.Input
                     action = "visual";
                 if (name == "fne")
                     action = "calculator";
+                if (name == "m1" && isN155A)
+                    action = "previous";
+                if (name == "m2" && isN155A)
+                    action = "play";
+                if (name == "m3" && isN155A)
+                    action = "next";
+                if (name == "fnc" && isN155A)
+                    action = "performance";
+                if (name == "fnv" && isN155A)
+                    action = "micmute";
             }
 
             switch (action)
@@ -645,8 +655,14 @@ namespace GHelper.Input
                 case "mute":
                     KeyboardHook.KeyPress(Keys.VolumeMute);
                     break;
+                case "previous":
+                    KeyboardHook.KeyPress(Keys.MediaPreviousTrack);
+                    break;
                 case "play":
                     KeyboardHook.KeyPress(Keys.MediaPlayPause);
+                    break;
+                case "next":
+                    KeyboardHook.KeyPress(Keys.MediaNextTrack);
                     break;
                 case "screenshot":
                     KeyboardHook.KeyPress(Keys.Snapshot);

@@ -1628,6 +1628,15 @@ namespace GHelper.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Next Song.
+        /// </summary>
+        internal static string NextSong {
+            get {
+                return ResourceManager.GetString("NextSong", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No new updates.
         /// </summary>
         internal static string NoNewUpdates {
@@ -1813,6 +1822,15 @@ namespace GHelper.Properties {
         internal static string PPTExperimental {
             get {
                 return ResourceManager.GetString("PPTExperimental", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Previous Song.
+        /// </summary>
+        internal static string PreviousSong {
+            get {
+                return ResourceManager.GetString("PreviousSong", resourceCulture);
             }
         }
         
