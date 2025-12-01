@@ -908,4 +908,7 @@
   <data name="PreviousSong" xml:space="preserve">
     <value>上一曲</value>
   </data>
+  <data name="BatteryTime" xml:space="preserve">
+    <value>离电时间</value>
+  </data>
 </root>

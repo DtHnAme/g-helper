@@ -873,6 +873,7 @@ namespace GHelper
 
         private static void OnTimedEvent(Object? source, ElapsedEventArgs? e)
         {
+            Program.settingsForm.RefreshBatteryTime();
             Program.settingsForm.RefreshSensors();
         }
 
@@ -1493,6 +1494,24 @@ namespace GHelper
             gpuControl.KillGPUApps();
         }
 
+        public void RefreshBatteryTime()
+        {
+            if (HardwareControl.batteryTime is null) return;
+
+            var timeSpan = (TimeSpan) (DateTime.Now - HardwareControl.batteryTime);
+            if (Program.settingsForm.IsHandleCreated)
+            {
+                Program.settingsForm.BeginInvoke(delegate
+                {
+                    var timeStr = "";
+                    timeStr += timeSpan.Hours > 0 ? $"{timeSpan.Hours}:" : "";
+                    timeStr += timeSpan.Minutes > 0 || timeSpan.Hours > 0 ? $"{timeSpan.Minutes:00}:" : "";
+                    timeStr += $"{timeSpan.Seconds:00}";
+                    labelCharge.Text = Properties.Strings.BatteryTime + ": " + timeStr;
+                });
+            }
+        }
+
         public void RefreshSensors(bool force = false)
         {
 
@@ -1552,10 +1571,6 @@ namespace GHelper
                     var power = Program.lpcIo.GetTypeCChargerPower();
                     if (power > 0)
                         labelCharge.Text = Properties.Strings.ChargerPower + " " + power + "W";
-                    else
-                    {
-                        labelCharge.Text = "";
-                    }
 
                     labelBattery.Text = battery;
                     // if (!batteryMouseOver && !batteryFullMouseOver) labelCharge.Text = charge;

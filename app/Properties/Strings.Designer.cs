@@ -582,6 +582,15 @@ namespace GHelper.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Time on battery.
+        /// </summary>
+        internal static string BatteryTime {
+            get {
+                return ResourceManager.GetString("BatteryTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Binding.
         /// </summary>
         internal static string Binding {

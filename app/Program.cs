@@ -259,6 +259,7 @@ namespace GHelper
             if (init) InputDispatcher.InitScreenpad();
             DynamicLightingHelper.Init();
             ScreenControl.InitOptimalBrightness();
+            HardwareControl.ReadBatteryTime();
 
             inputDispatcher.Init();
 

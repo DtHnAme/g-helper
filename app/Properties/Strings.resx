@@ -908,4 +908,7 @@ Do you still want to continue?</value>
   <data name="PreviousSong" xml:space="preserve">
     <value>Previous Song</value>
   </data>
+  <data name="BatteryTime" xml:space="preserve">
+    <value>Time on battery</value>
+  </data>
 </root>

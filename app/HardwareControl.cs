@@ -6,6 +6,7 @@ using GHelper.Gpu.AMD;
 using GHelper.Gpu.NVidia;
 using GHelper.Helpers;
 using System.Diagnostics;
+using System.Diagnostics.Eventing.Reader;
 using System.Management;
 
 public static class HardwareControl
@@ -25,6 +26,8 @@ public static class HardwareControl
     public static decimal? chargeCapacity;
 
     public static string? batteryCharge;
+
+    public static DateTime? batteryTime;
 
     public static string? cpuFan;
     public static string? gpuFan;
@@ -66,6 +69,51 @@ public static class HardwareControl
     }
 
 
+    public static void ReadBatteryTime(bool force = false)
+    {
+        var onBattery = SystemInformation.PowerStatus.PowerLineStatus == PowerLineStatus.Offline;
+        if (!onBattery && !force)
+        {
+            batteryTime = null;
+            return;
+        }
+
+        try
+        {
+            var lastRebootTime = DateTime.Now - TimeSpan.FromMilliseconds(Environment.TickCount);
+            var logs = new List<(DateTime Date, bool IsACOnline)>();
+   
+            var query = new EventLogQuery("System", PathType.LogName, "*[System[EventID=105]]");
+            using var logReader = new EventLogReader(query);
+            using var propertySelector = new EventLogPropertySelector(["Event/EventData/Data[@Name='AcOnline']"]);
+
+            while (logReader.ReadEvent() is EventLogRecord record)
+            {
+                if (record.TimeCreated is not { } date ||
+                    record.GetPropertyValues(propertySelector)[0] is not bool isAcOnline) continue;
+                if (date < lastRebootTime)
+                    continue;
+
+                logs.Add((date, isAcOnline));
+            }
+
+            if (logs.Count < 1)
+                throw new Exception("No active logs found");
+
+            logs.Reverse();
+
+            var (dateTime, _) = logs
+                .TakeWhile(log => !log.IsACOnline)
+                .LastOrDefault();
+
+            batteryTime = dateTime;
+        }
+        catch
+        {
+            batteryTime = null;
+        }
+    }
+    
     public static void GetBatteryStatus()
     {
 
