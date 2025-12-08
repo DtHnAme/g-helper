@@ -396,7 +396,7 @@ namespace GHelper
         private void VisualiseAdvanced()
         {
 
-            if (!RyzenControl.IsRingExsists())
+            if (!RyzenControl.IsPawnIoInstalled())
             {
                 panelTitleAdvanced.Visible = false;
                 labelRisky.Visible = false;
