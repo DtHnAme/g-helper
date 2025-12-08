@@ -29,7 +29,7 @@ namespace GHelper
         NvidiaGpuControl? nvControl = null;
         ModeControl modeControl = Program.modeControl;
 
-        FanSensorControl fanSensorControl;
+        IFanCalibration fanSensorControl;
 
         static int gpuPowerBase = 0;
         static bool isGPUPower => gpuPowerBase > 0;
@@ -39,7 +39,11 @@ namespace GHelper
 
             InitializeComponent();
 
-            fanSensorControl = new FanSensorControl(this);
+            if (AppConfig.IsN155A())
+                fanSensorControl = new FanControl.FanCalibration { fansForm = this };
+            else
+                fanSensorControl = new FanSensorControl { fansForm = this };
+
 
             //float dpi = ControlHelper.GetDpiScale(this).Value;
             //comboModes.Size = new Size(comboModes.Width, (int)dpi * 18);
@@ -230,7 +234,7 @@ namespace GHelper
 
             ToggleNavigation(0);
 
-            if (Program.acpi.DeviceGet(AsusACPI.DevsCPUFanCurve) < 0) buttonCalibrate.Visible = false;
+            // if (Program.acpi.DeviceGet(AsusACPI.DevsCPUFanCurve) < 0) buttonCalibrate.Visible = false;
 
             FormClosed += Fans_FormClosed;
 

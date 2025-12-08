@@ -291,10 +291,10 @@ public static class AppConfig
         return curve;
     }
 
-    public static void SetFanConfig(AsusFan device, byte[] curve)
+    public static void SetFanConfig(AsusFan device, byte[] curve, string paramName = "fan_profile")
     {
         string bitCurve = BitConverter.ToString(curve);
-        Set(GgetParamName(device), bitCurve);
+        Set(GgetParamName(device, paramName), bitCurve);
     }
 
 

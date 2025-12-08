@@ -2,7 +2,7 @@
 
 namespace GHelper.Fan
 {
-    public class FanSensorControl
+    public class FanSensorControl : IFanCalibration
     {
         public const int DEFAULT_FAN_MIN = 18;
         public const int DEFAULT_FAN_MAX = 58;
@@ -13,7 +13,7 @@ namespace GHelper.Fan
 
         const int FAN_COUNT = 3;
 
-        Fans fansForm;
+        public Fans fansForm { get; set; }
         ModeControl modeControl = Program.modeControl;
 
         static int[] measuredMax;
@@ -24,9 +24,8 @@ namespace GHelper.Fan
         static int[] _fanMax = InitFanMax();
         static bool _fanRpm = AppConfig.IsNotFalse("fan_rpm");
 
-        public FanSensorControl(Fans fansForm)
+        public FanSensorControl()
         {
-            this.fansForm = fansForm;
             timer = new System.Timers.Timer(1000);
             timer.Elapsed += Timer_Elapsed;
         }
@@ -170,7 +169,7 @@ namespace GHelper.Fan
 
         }
 
-        private void FinishCalibration()
+        public void FinishCalibration()
         {
 
             timer.Enabled = false;

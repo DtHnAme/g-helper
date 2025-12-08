@@ -1,6 +1,7 @@
 using GHelper.Ally;
 using GHelper.Battery;
 using GHelper.Display;
+using GHelper.Fan;
 using GHelper.Gpu;
 using GHelper.Helpers;
 using GHelper.Input;
@@ -26,6 +27,7 @@ namespace GHelper
         public static SettingsForm settingsForm = new SettingsForm();
 
         public static ModeControl modeControl = new ModeControl();
+        public static FanControl fanControl = new FanControl();
         public static GPUModeControl gpuControl = new GPUModeControl(settingsForm);
         public static AllyControl allyControl = new AllyControl(settingsForm);
         public static ClamshellModeControl clamshellControl = new ClamshellModeControl();
@@ -379,6 +381,7 @@ namespace GHelper
                 trayIcon.Dispose();
             }
 
+            fanControl.Dispose();
             lpcIo.Deinitialize();
             PeripheralsProvider.UnregisterForDeviceEvents();
             clamshellControl.UnregisterDisplayEvents();

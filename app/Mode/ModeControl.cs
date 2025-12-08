@@ -172,7 +172,11 @@ namespace GHelper.Mode
         {
             customFans = false;
 
-            if (AppConfig.IsMode("auto_apply") || force)
+            var apply = AppConfig.IsMode("auto_apply");
+
+            Program.fanControl.AutoFans(apply, force);
+
+            if ((apply || force) && !AppConfig.IsN155A())
             {
 
                 bool xgmFan = false;
