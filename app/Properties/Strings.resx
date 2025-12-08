@@ -911,4 +911,10 @@ Do you still want to continue?</value>
   <data name="BatteryTime" xml:space="preserve">
     <value>Time on battery</value>
   </data>
+  <data name="PawnIONotInstall" xml:space="preserve">
+    <value>PawnIO is not installed, do you want to install it?</value>
+  </data>
+  <data name="PawnIOOutdated" xml:space="preserve">
+    <value>PawnIO is outdated, do you want to update it?</value>
+  </data>
 </root>

@@ -23,8 +23,6 @@ namespace GHelper
         public static AsusACPI acpi;
         public static LpcIO lpcIo;
 
-        public static Ols Ring0 = new Ols();
-
         public static SettingsForm settingsForm = new SettingsForm();
 
         public static ModeControl modeControl = new ModeControl();
@@ -77,6 +75,8 @@ namespace GHelper
             var startCount = AppConfig.Get("start_count") + 1;
             AppConfig.Set("start_count", startCount);
             Logger.WriteLine("Start Count: " + startCount);
+
+            PawnIo.PawnIo.CheckAndInstallPawnIo();
 
             acpi = new AsusACPI();
             lpcIo = new LpcIO();

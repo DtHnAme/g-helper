@@ -911,4 +911,10 @@
   <data name="BatteryTime" xml:space="preserve">
     <value>离电时间</value>
   </data>
+  <data name="PawnIONotInstall" xml:space="preserve">
+    <value>未安装PawnIO 是否安装？</value>
+  </data>
+  <data name="PawnIOOutdated" xml:space="preserve">
+    <value>PawnIO版本过时 是否更新？</value>
+  </data>
 </root>

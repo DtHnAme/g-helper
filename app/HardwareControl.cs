@@ -317,7 +317,7 @@ public static class HardwareControl
         cpuTemp = GetCPUTemp();
         gpuTemp = GetGPUTemp();
 
-        if (AppConfig.IsN155A() && cpuTemp == 0 && gpuTemp == 0)
+        if (AppConfig.IsN155A() && cpuTemp == 0)
         {
             Program.lpcIo.Initialize();
         }

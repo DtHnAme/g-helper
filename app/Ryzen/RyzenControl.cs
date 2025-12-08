@@ -7,6 +7,7 @@
 using GHelper.Helpers;
 using System.Management;
 using System.Net;
+using GHelper.PawnIo;
 
 namespace Ryzen
 {
@@ -169,10 +170,9 @@ namespace Ryzen
             return CPUName.Contains("RYZEN AI MAX") || CPUName.Contains("6900H") || CPUName.Contains("7945H") || CPUName.Contains("7845H");
         }
 
-        public static bool IsRingExsists()
+        public static bool IsPawnIoInstalled()
         {
-            string exeDir = Path.GetDirectoryName(Application.ExecutablePath);
-            return File.Exists(exeDir + "\\" + "WinRing0x64.dll");
+            return PawnIo.IsInstalled;
         }
 
         public static void DownloadRing()

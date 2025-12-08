@@ -257,7 +257,7 @@ namespace GHelper.Mode
             if (init) _ryzenPower = true;
 
             if (!_ryzenPower) return;
-            if (!RyzenControl.IsRingExsists()) return;
+            if (!RyzenControl.IsPawnIoInstalled()) return;
             if (!AppConfig.IsMode("auto_apply_power")) return;
 
             int limit_total = PowerLimitByAc(AppConfig.GetMode("limit_total"));
@@ -456,7 +456,7 @@ namespace GHelper.Mode
                 return;
             }
 
-            if (!RyzenControl.IsRingExsists()) return;
+            if (!RyzenControl.IsPawnIoInstalled()) return;
 
             try
             {

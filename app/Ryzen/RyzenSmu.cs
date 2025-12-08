@@ -3,7 +3,7 @@
 // I do not take credit for the full functionality of the code (c)
 //
 
-using GHelper;
+using GHelper.PawnIo;
 
 [assembly: CLSCompliant(false)]
 
@@ -35,84 +35,24 @@ namespace Ryzen
 
 
 
-        Ols RyzenNbAccesss = Program.Ring0;
+        RyzenSmu pawnModule;
 
 
         public Smu(bool EnableDebug)
         {
             ShowDebug = EnableDebug;
-
-            // Check WinRing0 status
-            switch (RyzenNbAccesss.GetDllStatus())
-            {
-                case (uint)Ols.OlsDllStatus.OLS_DLL_NO_ERROR:
-                    if (ShowDebug)
-                    {
-                        //MessageBox.Show("Ols Dll is OK.", "Ols.OlsDllStatus:");
-                    }
-                    break;
-                case (uint)Ols.OlsDllStatus.OLS_DLL_DRIVER_NOT_LOADED:
-                    //MessageBox.Show("WinRing OLS_DRIVER_NOT_LOADED", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing OLS_DRIVER_NOT_LOADED");
-
-                case (uint)Ols.OlsDllStatus.OLS_DLL_UNSUPPORTED_PLATFORM:
-                    //MessageBox.Show("WinRing OLS_UNSUPPORTED_PLATFORM", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing OLS_UNSUPPORTED_PLATFORM");
-
-                case (uint)Ols.OlsDllStatus.OLS_DLL_DRIVER_NOT_FOUND:
-                    //MessageBox.Show("WinRing OLS_DLL_DRIVER_NOT_FOUND", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing OLS_DLL_DRIVER_NOT_FOUND");
-
-                case (uint)Ols.OlsDllStatus.OLS_DLL_DRIVER_UNLOADED:
-                    //MessageBox.Show("WinRing OLS_DLL_DRIVER_UNLOADED", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing OLS_DLL_DRIVER_UNLOADED");
-
-                case (uint)Ols.OlsDllStatus.OLS_DLL_DRIVER_NOT_LOADED_ON_NETWORK:
-                    //MessageBox.Show("WinRing DRIVER_NOT_LOADED_ON_NETWORK", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing DRIVER_NOT_LOADED_ON_NETWORK");
-
-                case (uint)Ols.OlsDllStatus.OLS_DLL_UNKNOWN_ERROR:
-                    //MessageBox.Show("WinRing OLS_DLL_UNKNOWN_ERROR", "Ols.OlsDllStatus:");
-                    throw new ApplicationException("WinRing OLS_DLL_UNKNOWN_ERROR");
-            }
-
         }
 
         public void Initialize()
         {
             amdSmuMutex = new Mutex();
-
-            // Check WinRing0 status
-            switch (RyzenNbAccesss.GetStatus())
-            {
-                case (uint)Ols.Status.NO_ERROR:
-                    if (ShowDebug)
-                    {
-                        //MessageBox.Show("Ols is OK.", "Ols.Status:");
-                        ShowDebug = false;
-                    }
-                    break;
-                case (uint)Ols.Status.DLL_NOT_FOUND:
-                    //MessageBox.Show("WinRing Status: DLL_NOT_FOUND", "Ols.Status:");
-                    throw new ApplicationException("WinRing DLL_NOT_FOUND");
-                    break;
-                case (uint)Ols.Status.DLL_INCORRECT_VERSION:
-                    //MessageBox.Show("WinRing Status: DLL_INCORRECT_VERSION", "Ols.Status:");
-                    throw new ApplicationException("WinRing DLL_INCORRECT_VERSION");
-                    break;
-                case (uint)Ols.Status.DLL_INITIALIZE_ERROR:
-                    //MessageBox.Show("WinRing Status: DLL_INITIALIZE_ERROR", "Ols.Status:");
-                    throw new ApplicationException("WinRing DLL_INITIALIZE_ERROR");
-                    break;
-                default:
-                    break;
-            }
+            pawnModule = new RyzenSmu();
         }
 
 
         public void Deinitialize()
         {
-            // RyzenNbAccesss.DeinitializeOls();
+            pawnModule.Close();
         }
 
         public static uint SMU_PCI_ADDR { get; set; }
@@ -221,20 +161,12 @@ namespace Ryzen
 
         private bool SmuWriteReg(uint addr, uint data)
         {
-            if (RyzenNbAccesss.WritePciConfigDwordEx(SMU_PCI_ADDR, SMU_OFFSET_ADDR, addr) == 1)
-            {
-                return RyzenNbAccesss.WritePciConfigDwordEx(SMU_PCI_ADDR, SMU_OFFSET_DATA, data) == 1;
-            }
-            return false;
+            return pawnModule.WriteSmuRegister(addr, data);
         }
 
         private bool SmuReadReg(uint addr, ref uint data)
         {
-            if (RyzenNbAccesss.WritePciConfigDwordEx(SMU_PCI_ADDR, SMU_OFFSET_ADDR, addr) == 1)
-            {
-                return RyzenNbAccesss.ReadPciConfigDwordEx(SMU_PCI_ADDR, SMU_OFFSET_DATA, ref data) == 1;
-            }
-            return false;
+            return pawnModule.ReadSmuRegister(addr, ref data);
         }
 
 

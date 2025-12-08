@@ -1,7 +1,6 @@
-﻿using GHelper;
-using GHelper.Fan;
+﻿using GHelper.Fan;
+using GHelper.PawnIo;
 using GHelper.Properties;
-using Ryzen;
 
 public class LpcIO
 {
@@ -41,7 +40,7 @@ public class LpcIO
 
     public void Initialize()
     {
-        _port.InitializeOls();
+        _port.Initialize();
         _port.TryReadWord(CHIP_ID_REGISTER, out var chipId);
 
         Logger.WriteLine("LpcIO: ec chip id=" + chipId);
@@ -51,7 +50,7 @@ public class LpcIO
 
     public void Deinitialize()
     {
-        _port.DeinitializeOls();
+        _port.Deinitialize();
     }
 
     public int PerformanceMode
@@ -204,24 +203,27 @@ public class LpcIO
 
     private class Port(ushort registerPort, ushort valuePort)
     {
-        private ushort RegisterPort { get; } = registerPort;
-        private ushort ValuePort { get; } = valuePort;
-        private readonly Ols Ring0 = Program.Ring0;
+        private LpcIo _pawnModule = new LpcIo();
         private object _lock = new object();
 
-        public void InitializeOls() => Ring0.InitializeOls();
-        public void DeinitializeOls() => Ring0.DeinitializeOls();
+        public void Initialize()
+        {
+            _pawnModule.SelectSlot(registerPort == 0x4E && valuePort == 0x4F ? 1 : 0);
+        }
+
+        public void Deinitialize()
+        {
+            _pawnModule.Close();
+        }
 
         public byte ReadByte(byte register)
         {
-            Ring0.WriteIoPortByte(RegisterPort, register);
-            return Ring0.ReadIoPortByte(ValuePort);
+            return _pawnModule.ReadByte(register);
         }
 
         public void WriteByte(byte register, byte value)
         {
-            Ring0.WriteIoPortByte(RegisterPort, register);
-            Ring0.WriteIoPortByte(ValuePort, value);
+            _pawnModule.WriteByte(register, value);
         }
 
         public byte ReadByteRam(int register)

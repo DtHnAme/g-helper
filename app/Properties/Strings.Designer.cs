@@ -1763,6 +1763,24 @@ namespace GHelper.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to PawnIO is not installed, do you want to install it?.
+        /// </summary>
+        internal static string PawnIONotInstall {
+            get {
+                return ResourceManager.GetString("PawnIONotInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PawnIO is outdated, do you want to update it?.
+        /// </summary>
+        internal static string PawnIOOutdated {
+            get {
+                return ResourceManager.GetString("PawnIOOutdated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Mode.
         /// </summary>
         internal static string PerformanceMode {
