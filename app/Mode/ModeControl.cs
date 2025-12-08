@@ -281,9 +281,10 @@ namespace GHelper.Mode
         {
             if (!isN155A) return power;
             var ac = Program.lpcIo.GetTypeCChargerPower();
-            if (ac is >= 65 and < 100 && power > 35)
+            var max = ac - 40;
+            if (ac is >= 65 and < 100 && power > max)
             {
-                power = 30;
+                power = max;
             }
             return power;
         }
