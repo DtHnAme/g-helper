@@ -1851,6 +1851,15 @@ namespace GHelper
             }
         }
 
+        public new bool InitTheme(bool setDPI = false)
+        {
+            var res = base.InitTheme(setDPI);
+
+            buttonKeyboardColor.BackColor = AppConfig.IsAutoStatusLed() ? buttonMain : buttonSecond;
+
+            return res;
+        }
+
         private void ButtonSilent_Click(object? sender, EventArgs e)
         {
             Program.modeControl.SetPerformanceMode(AsusACPI.PerformanceSilent);
