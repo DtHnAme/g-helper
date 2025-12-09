@@ -917,4 +917,10 @@ Do you still want to continue?</value>
   <data name="PawnIOOutdated" xml:space="preserve">
     <value>PawnIO is outdated, do you want to update it?</value>
   </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Paste</value>
+  </data>
 </root>

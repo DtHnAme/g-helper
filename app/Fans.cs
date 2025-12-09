@@ -21,6 +21,8 @@ namespace GHelper
         Series seriesMid;
         Series seriesXGM;
 
+        static byte[]? curveCached;
+
         static bool gpuVisible = true;
         static bool fanRpm = true;
 
@@ -107,6 +109,11 @@ namespace GHelper
             chartGPU.MouseClick += ChartCPU_MouseClick;
             chartMid.MouseClick += ChartCPU_MouseClick;
             chartXGM.MouseClick += ChartCPU_MouseClick;
+
+            SetContextMenu(chartCPU, seriesCPU, AsusFan.CPU);
+            SetContextMenu(chartGPU, seriesGPU, AsusFan.GPU);
+            SetContextMenu(chartMid, seriesMid, AsusFan.Mid);
+            SetContextMenu(chartXGM, seriesXGM, AsusFan.XGM);
 
             buttonReset.Click += ButtonReset_Click;
 
@@ -351,6 +358,59 @@ namespace GHelper
 
             ResumeLayout(false);
             PerformLayout();
+        }
+
+        public void SetContextMenu(Chart chart, Series series, AsusFan device)
+        {
+            var strip = new ContextMenuStrip();
+            var padding = new Padding(5, 5, 5, 5);
+
+            var title = new ToolStripMenuItem(Properties.Strings.FanCurves);
+            title.Margin = padding;
+            title.Enabled = false;
+            strip.Items.Add(title);
+
+            strip.Items.Add("-");
+
+            var copy = new ToolStripMenuItem(Properties.Strings.Copy);
+            copy.Margin = padding;
+            copy.Click += (_, _) =>
+            {
+                var curve = new byte[16];
+                var i = 0;
+                foreach (var point in series.Points)
+                {
+                    curve[i] = (byte)point.XValue;
+                    curve[i + 8] = (byte)point.YValues.First();
+                    i++;
+                }
+
+                curveCached = curve;
+            };
+            strip.Items.Add(copy);
+
+            var paste = new ToolStripMenuItem(Properties.Strings.Paste);
+            paste.Margin = padding;
+            paste.Click += (_, _) =>
+            {
+                if (curveCached == null) return;
+                AppConfig.SetFanConfig(device, curveCached);
+
+                LoadProfile(series, device);
+                
+                modeControl.AutoFans();
+            };
+            strip.Items.Add(paste);
+
+            strip.RenderMode = ToolStripRenderMode.System;
+
+            if (darkTheme)
+            {
+                strip.BackColor = this.BackColor;
+                strip.ForeColor = this.ForeColor;
+            }
+
+            chart.ContextMenuStrip = strip;
         }
 
         private void ButtonAdvanced_Click(object? sender, EventArgs e)
@@ -1207,7 +1267,8 @@ namespace GHelper
 
         private void ChartCPU_MouseUp(object? sender, MouseEventArgs e)
         {
-            Chart_Save();
+            if (e.Button == MouseButtons.Left)
+                Chart_Save();
         }
 
 
