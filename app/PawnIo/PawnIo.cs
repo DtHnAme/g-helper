@@ -22,11 +22,24 @@ public class PawnIo
 
     public static bool IsInstalled => Version is not null;
 
-    public static Version? Version { get; }
+    public static Version? Version { get; set; }
 
     private readonly SafeFileHandle _handle;
 
     static PawnIo()
+    {
+        CheckPawnIoVersion();
+    }
+
+    private PawnIo(SafeFileHandle handle) => _handle = handle;
+
+    public bool IsLoaded => _handle is
+    {
+        IsInvalid: false,
+        IsClosed: false
+    };
+
+    public static void CheckPawnIoVersion()
     {
         using var subKey = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO");
 
@@ -46,14 +59,6 @@ public class PawnIo
             }
         }
     }
-
-    private PawnIo(SafeFileHandle handle) => _handle = handle;
-
-    public bool IsLoaded => _handle is
-    {
-        IsInvalid: false,
-        IsClosed: false
-    };
 
     public static void CheckAndInstallPawnIo()
     {
@@ -77,6 +82,7 @@ public class PawnIo
 
             File.Delete(path);
         }
+        CheckPawnIoVersion();
     }
 
     public static string ExtractPawnIO()
