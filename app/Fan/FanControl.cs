@@ -9,6 +9,8 @@ namespace GHelper.Fan
         private const int FAN_MIN_PWM = 0x0;
         private const int FAN_MAX_PWM = 0xB7;
 
+        private const int RESPONSE_TIME = 5;
+        private const int HYSTERESIS = 5;
         private const int MAX_HISTORY = 20;
         private const int DELAY = 1000;
 
@@ -19,6 +21,7 @@ namespace GHelper.Fan
 
         private FixedSizeQueue<int> temps = new(MAX_HISTORY);
  
+        private int responseTime = 0;
         private int currentTemp = 0;
         private int avgTemp = 0;
         private bool state = false;
@@ -53,6 +56,14 @@ namespace GHelper.Fan
 
                 InitCurve(AsusFan.CPU);
                 InitCurve(AsusFan.GPU);
+            }
+            else
+            {
+                responseTime = 0;
+                currentTemp = 0;
+                avgTemp = 0;
+
+                temps.Clear();
             }
 
             SetFanMode(AsusFan.CPU, enabled);
@@ -128,7 +139,14 @@ namespace GHelper.Fan
         private void OnUpdateTemp()
         {
             var temp = currentTemp = Program.lpcIo.GetCpuTemp();
-            if (temp is <= 0 or >= 100) return;
+            if (temp is <= 0 or > 100) return;
+
+            if (Math.Abs(currentTemp - avgTemp) > HYSTERESIS && responseTime > RESPONSE_TIME)
+            {
+                temps.Clear();
+
+                responseTime = 0;
+            }
 
             temps.Enqueue(temp);
 
@@ -137,6 +155,7 @@ namespace GHelper.Fan
                 temp = (int) Math.Round(temps.Average());
             }
             avgTemp = temp;
+            responseTime++;
         }
 
         private void OnUpdateValue()
