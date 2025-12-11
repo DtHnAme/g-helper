@@ -95,8 +95,18 @@ namespace GHelper.Fan
                 if (val > 0) 
                     rpm = (int) (200 * Math.Floor((float)(min * 100 + (max - min) * curve[i + 8]) / 200));
 
-                dict.TryAdd(curve[i], rpm);
+                dict[curve[i]] = rpm;
             }
+
+            var old = 0;
+            foreach (var temp in dict.Keys)
+            {
+                var rpm = dict[temp];
+                if (rpm < old)
+                    dict[temp] = old;
+                old = Math.Max(old, rpm);
+            }
+            
             tempCurve.Add(fan, dict);
 
             dict = new Dictionary<int, int>();
