@@ -72,6 +72,34 @@ namespace GHelper.Fan
             _timer.Enabled = enabled;
         }
 
+        public void OnPowerModeChanged(PowerModes modes)
+        {
+            if (modes == PowerModes.StatusChange || !state) return;
+            Debug.WriteLine($"FanControl Power Mode {modes}");
+
+            var manual = false;
+            switch (modes)
+            {
+                case PowerModes.Suspend:
+                    manual = false;
+                    break;
+                case PowerModes.Resume:
+                    manual = true;
+                    break;
+            }
+
+            responseTime = 0;
+            currentTemp = 0;
+            avgTemp = 0;
+
+            temps.Clear();
+
+            _timer.Enabled = manual;
+
+            SetFanMode(AsusFan.CPU, manual);
+            SetFanMode(AsusFan.GPU, manual);
+        }
+
         public void Dispose()
         {
             if (state)
