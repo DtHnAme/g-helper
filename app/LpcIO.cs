@@ -157,12 +157,11 @@ public class LpcIO
         return TryGetValue(TEMPERATURE_REG[4], ref _gpuTemperature);
     }
 
-    private int _power;
     public int GetTypeCChargerPower()
     {
         return Math.Max(
-            TryGetValue(CHARGER_POWER_C1_REGISTER, ref _power, direct: true), 
-            TryGetValue(CHARGER_POWER_C2_REGISTER, ref _power, direct: true)
+            _port.ReadByteDirect(CHARGER_POWER_C1_REGISTER),
+            _port.ReadByteDirect(CHARGER_POWER_C2_REGISTER)
         );
     }
 
