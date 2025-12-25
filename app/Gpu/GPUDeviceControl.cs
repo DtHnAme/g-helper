@@ -90,6 +90,7 @@ namespace GHelper.Gpu
                     {
                         Id = instanceId,
                         Name = GetPropString(devices, ref device, ref NativeMethods.DEVPKEY_NAME),
+                        BiosName = GetPropString(devices, ref device, ref NativeMethods.DEVPKEY_Device_BiosDeviceName),
                         Caps = GetPropInt(devices, ref device, ref NativeMethods.DEVPKEY_Device_Capabilities),
                         IsPresent = GetPropInt(devices, ref device, ref NativeMethods.DEVPKEY_Device_IsPresent) != 0,
                     };
@@ -114,13 +115,14 @@ namespace GHelper.Gpu
             var dGpu = cachedDevices.Find(gpu => gpu.IsPresent && gpu.Name.Equals(dGpuName));
             var gpuExists = dGpu != null;
             var gpuRemovable = dGpu is { IsRemovable: true };
+            var isOcuLink = dGpu is { IsOcuLink: true };
 
             IsExternalGpu = gpuExists;
 
             Program.settingsForm.Invoke(delegate
             {
                 Program.settingsForm.HideGPUModes(gpuExists);
-                Program.settingsForm.LockGPUModes(Properties.Strings.GPUMode + ": " + (gpuRemovable ? "Thunderbolt3/USB4" : "External"));
+                Program.settingsForm.LockGPUModes(Properties.Strings.GPUMode + ": " + (isOcuLink ? "Oculink" : gpuRemovable ? "Thunderbolt3/USB4" : "External"));
             });
 
             Logger.WriteLine($"Found {cachedDevices.Count} GPU devices");
@@ -161,9 +163,11 @@ namespace GHelper.Gpu
         {
             public string Id { get; set; }
             public string Name { get; set; }
+            public string BiosName { get; set; }
             public uint Caps { get; set; }
             public bool IsPresent { get; set; }
             public bool IsRemovable => (Caps & NativeMethods.CM_DEVCAP_SURPRISEREMOVALOK) != 0;
+            public bool IsOcuLink => BiosName.Contains("OCUL");
         }
 
         public static class NativeMethods
@@ -207,6 +211,11 @@ namespace GHelper.Gpu
             public static DEVPROPKEY DEVPKEY_Device_IsPresent = new DEVPROPKEY
             {
                 fmtid = new Guid("{540b947e-8b40-45bc-a8a2-6a0b894cbda2}"), pid = 5
+            };
+
+            public static DEVPROPKEY DEVPKEY_Device_BiosDeviceName = new DEVPROPKEY()
+            {
+                fmtid = new Guid("{540b947e-8b40-45bc-a8a2-6a0b894cbda2}"), pid = 10
             };
 
             public struct SP_DEVINFO_DATA
