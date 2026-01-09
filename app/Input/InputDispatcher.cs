@@ -37,7 +37,7 @@ namespace GHelper.Input
 
         KeyboardListener listener;
         KeyboardHook hook = new KeyboardHook();
-        GlobalKeyboardHook globalHook = new GlobalKeyboardHook();
+        KeyboardInput _input = new KeyboardInput();
 
         public InputDispatcher()
         {
@@ -49,19 +49,19 @@ namespace GHelper.Input
             //Task.Run(Program.acpi.RunListener);
 
             hook.KeyPressed += new EventHandler<KeyPressedEventArgs>(KeyPressed);
-            globalHook.KeyDown += new KeyEventHandler(KeyDown);
-            globalHook.KeyUp += new KeyEventHandler(KeyUp);
+            _input.KeyDown += new KeyEventHandler(KeyDown);
+            _input.KeyUp += new KeyEventHandler(KeyUp);
 
-            globalHook.RegisterHookKeys(Keys.Capital);
-            globalHook.RegisterHookKeys(Keys.NumLock);
+            _input.RegisterHookKeys(Keys.Capital);
+            _input.RegisterHookKeys(Keys.NumLock);
             // Fn Keys
-            globalHook.RegisterHookKeys(Keys.F24);
-            globalHook.RegisterHookKeys(Keys.R);
-            globalHook.RegisterHookKeys(Keys.G);
-            globalHook.RegisterHookKeys(Keys.Z);
-            globalHook.RegisterHookKeys(Keys.X);
-            globalHook.RegisterHookKeys(Keys.C);
-            globalHook.RegisterHookKeys(Keys.V);
+            _input.RegisterHookKeys(Keys.F24);
+            _input.RegisterHookKeys(Keys.R);
+            _input.RegisterHookKeys(Keys.G);
+            _input.RegisterHookKeys(Keys.Z);
+            _input.RegisterHookKeys(Keys.X);
+            _input.RegisterHookKeys(Keys.C);
+            _input.RegisterHookKeys(Keys.V);
 
             RegisterKeys();
 
@@ -110,7 +110,7 @@ namespace GHelper.Input
 
         public void Init()
         {
-            globalHook.Install();
+            _input.Install();
 
             if (listener is not null) listener.Dispose();
 

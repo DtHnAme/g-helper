@@ -2,7 +2,7 @@
 
 namespace GHelper.Input;
 
-public class GlobalKeyboardHook
+public class KeyboardInput
 {
     #region Constant, Structure and Delegate Definitions
     /// defines the callback type for the hook
