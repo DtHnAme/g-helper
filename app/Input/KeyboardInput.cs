@@ -82,12 +82,6 @@ public class KeyboardInput
     
     private Keys AddModifiers(Keys key)
     {
-        //CapsLock
-        if ((GetKeyState((int) Keys.Capital) & 0x0001) != 0) key |= Keys.CapsLock;
-        
-        //Numlock
-        // if ((GetKeyState((int) Keys.NumLock) & 0x0001) != 0) key |= Keys.NumLock;
-
         //Shift
         if ((GetKeyState((int) Keys.Shift) & 0x8000) != 0) key |= Keys.Shift;
 
