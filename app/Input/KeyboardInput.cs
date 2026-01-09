@@ -83,7 +83,7 @@ public class KeyboardInput
     private Keys AddModifiers(Keys key)
     {
         //Shift
-        if ((GetKeyState((int) Keys.Shift) & 0x8000) != 0) key |= Keys.Shift;
+        if ((GetKeyState((int) Keys.ShiftKey) & 0x8000) != 0) key |= Keys.Shift;
 
         //Ctrl
         if ((GetKeyState((int) Keys.ControlKey) & 0x8000) != 0) key |= Keys.Control;
