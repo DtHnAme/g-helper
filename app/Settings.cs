@@ -773,6 +773,8 @@ namespace GHelper
             title.Enabled = false;
             contextMenuStrip.Items.Add(title);
 
+            contextMenuStrip.Items.Add("-");
+
             menuSilent = new ToolStripMenuItem(Properties.Strings.Silent);
             menuSilent.Click += ButtonSilent_Click;
             menuSilent.Margin = padding;
