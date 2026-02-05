@@ -379,7 +379,7 @@ namespace GHelper.Input
                 KeyProcess(name);
             }
 
-            e.Handled = true;
+            e.Handled = e.KeyCode is Keys.Z or Keys.X or Keys.C or Keys.G or Keys.R or Keys.V;
         }
         
         public void KeyPressed(object sender, KeyPressedEventArgs e)
