@@ -120,6 +120,8 @@ namespace GHelper
             picturePowerMode = new PictureBox();
             labelPowerModeTitle = new Label();
             panelGPU = new Panel();
+            panelGPUApply = new Panel();
+            buttonApplyGPU = new RButton();
             panelGPUTemp = new Panel();
             labelGPUTemp = new Label();
             labelGPUTempTitle = new Label();
@@ -196,6 +198,7 @@ namespace GHelper
             panelPowerModeTItle.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picturePowerMode).BeginInit();
             panelGPU.SuspendLayout();
+            panelGPUApply.SuspendLayout();
             panelGPUTemp.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trackGPUTemp).BeginInit();
             panelGPUBoost.SuspendLayout();
@@ -1260,6 +1263,7 @@ namespace GHelper
             // panelGPU
             // 
             panelGPU.AutoSize = true;
+            panelGPU.Controls.Add(panelGPUApply);
             panelGPU.Controls.Add(panelGPUTemp);
             panelGPU.Controls.Add(panelGPUBoost);
             panelGPU.Controls.Add(panelGPUPower);
@@ -1275,6 +1279,35 @@ namespace GHelper
             panelGPU.Size = new Size(520, 822);
             panelGPU.TabIndex = 44;
             panelGPU.Visible = false;
+            // 
+            // panelGPUApply
+            // 
+            panelGPUApply.AutoSize = true;
+            panelGPUApply.Controls.Add(buttonApplyGPU);
+            panelGPUApply.Dock = DockStyle.Top;
+            panelGPUApply.Location = new Point(0, 851);
+            panelGPUApply.Name = "panelGPUApply";
+            panelGPUApply.Padding = new Padding(15);
+            panelGPUApply.Size = new Size(520, 80);
+            panelGPUApply.TabIndex = 47;
+            // 
+            // buttonApplyGPU
+            // 
+            buttonApplyGPU.Activated = false;
+            buttonApplyGPU.BackColor = SystemColors.ControlLight;
+            buttonApplyGPU.BorderColor = Color.Transparent;
+            buttonApplyGPU.BorderRadius = 2;
+            buttonApplyGPU.Dock = DockStyle.Top;
+            buttonApplyGPU.FlatStyle = FlatStyle.Flat;
+            buttonApplyGPU.Location = new Point(15, 15);
+            buttonApplyGPU.Margin = new Padding(4, 2, 15, 15);
+            buttonApplyGPU.Name = "buttonApplyGPU";
+            buttonApplyGPU.Secondary = true;
+            buttonApplyGPU.Size = new Size(490, 50);
+            buttonApplyGPU.TabIndex = 49;
+            buttonApplyGPU.Text = "Apply";
+            buttonApplyGPU.TextImageRelation = TextImageRelation.ImageBeforeText;
+            buttonApplyGPU.UseVisualStyleBackColor = false;
             // 
             // panelGPUTemp
             // 
@@ -1775,6 +1808,7 @@ namespace GHelper
             ((System.ComponentModel.ISupportInitialize)picturePowerMode).EndInit();
             panelGPU.ResumeLayout(false);
             panelGPU.PerformLayout();
+            panelGPUApply.ResumeLayout(false);
             panelGPUTemp.ResumeLayout(false);
             panelGPUTemp.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trackGPUTemp).EndInit();
@@ -1844,6 +1878,8 @@ namespace GHelper
         private Label labelGPUTemp;
         private Label labelGPUTempTitle;
         private TrackBar trackGPUTemp;
+        private Panel panelGPUApply;
+        private RButton buttonApplyGPU;
         private Panel panelTitleFans;
         private Panel panelApplyFans;
         private Label labelFansResult;

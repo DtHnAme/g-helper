@@ -62,6 +62,7 @@ namespace GHelper
 
             labelGPU.Text = Properties.Strings.GPUSettings;
 
+            buttonApplyGPU.Text = Properties.Strings.Apply;
             labelGPUCoreTitle.Text = Properties.Strings.GPUCoreClockOffset;
             labelGPUMemoryTitle.Text = Properties.Strings.GPUMemoryClockOffset;
             labelGPUBoostTitle.Text = Properties.Strings.GPUBoost;
@@ -173,14 +174,6 @@ namespace GHelper
             trackGPUTemp.Scroll += trackGPUPower_Scroll;
             trackGPUPower.Scroll += trackGPUPower_Scroll;
 
-            trackGPUCore.MouseUp += TrackGPUClocks_MouseUp;
-            trackGPUMemory.MouseUp += TrackGPUClocks_MouseUp;
-            trackGPUClockLimit.MouseUp += TrackGPUClocks_MouseUp;
-
-            trackGPUBoost.MouseUp += TrackGPU_MouseUp;
-            trackGPUTemp.MouseUp += TrackGPU_MouseUp;
-            trackGPUPower.MouseUp += TrackGPU_MouseUp;
-
 
             //labelInfo.MaximumSize = new Size(280, 0);
             labelFansResult.Visible = false;
@@ -223,6 +216,7 @@ namespace GHelper
             trackUViGPU.Scroll += TrackUV_Scroll;
             trackTemp.Scroll += TrackUV_Scroll;
 
+            buttonApplyGPU.Click += ButtonApplyGPU_Click;
             buttonApplyAdvanced.Click += ButtonApplyAdvanced_Click;
 
             buttonCPU.BorderColor = colorStandard;
@@ -426,6 +420,22 @@ namespace GHelper
         private void ButtonCPU_Click(object? sender, EventArgs e)
         {
             ToggleNavigation(0);
+        }
+
+        private void ButtonApplyGPU_Click(object? sender, EventArgs e)
+        {
+            AppConfig.SetMode("gpu_clock_limit", trackGPUClockLimit.Value);
+
+            AppConfig.SetMode("gpu_core", trackGPUCore.Value);
+            AppConfig.SetMode("gpu_memory", trackGPUMemory.Value);
+
+            AppConfig.SetMode("gpu_boost", trackGPUBoost.Value);
+            AppConfig.SetMode("gpu_temp", trackGPUTemp.Value);
+
+            if (isGPUPower) AppConfig.SetMode("gpu_power", trackGPUPower.Value);
+
+            modeControl.SetGPUPower();
+            modeControl.SetGPUClocks(true);
         }
 
         private void ButtonApplyAdvanced_Click(object? sender, EventArgs e)
@@ -738,11 +748,9 @@ namespace GHelper
 
         private void trackGPUClockLimit_Scroll(object? sender, EventArgs e)
         {
-
             int maxClock = (int)Math.Round((float)trackGPUClockLimit.Value / 5) * 5;
 
             trackGPUClockLimit.Value = maxClock;
-            AppConfig.SetMode("gpu_clock_limit", maxClock);
             VisualiseGPUSettings();
         }
 
@@ -752,21 +760,11 @@ namespace GHelper
             TrackBar track = (TrackBar)sender;
             track.Value = (int)Math.Round((float)track.Value / 5) * 5;
 
-            AppConfig.SetMode("gpu_core", trackGPUCore.Value);
-            AppConfig.SetMode("gpu_memory", trackGPUMemory.Value);
-
-
             VisualiseGPUSettings();
-
         }
 
         private void trackGPUPower_Scroll(object? sender, EventArgs e)
         {
-            AppConfig.SetMode("gpu_boost", trackGPUBoost.Value);
-            AppConfig.SetMode("gpu_temp", trackGPUTemp.Value);
-
-            if (isGPUPower) AppConfig.SetMode("gpu_power", trackGPUPower.Value);
-
             VisualiseGPUSettings();
         }
 
