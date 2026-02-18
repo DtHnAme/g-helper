@@ -1,4 +1,5 @@
-﻿using GHelper.Gpu.NVidia;
+﻿using GHelper.Gpu;
+using GHelper.Gpu.NVidia;
 using GHelper.Helpers;
 using GHelper.USB;
 using Ryzen;
@@ -396,6 +397,16 @@ namespace GHelper.Mode
             int gpu_power = AppConfig.GetMode("gpu_power");
 
             int boostResult = -1;
+            if (GPUDeviceControl.IsExternalGpu && HardwareControl.GpuControl!.IsNvidia)
+            {
+                var max = NvidiaSmi.GetGPUPower("max_limit");
+                var min = NvidiaSmi.GetGPUPower("min_limit");
+                var current = NvidiaSmi.GetGPUPower("limit");
+                if (gpu_power <= max && gpu_power >= min && gpu_power != current)
+                {
+                    NvidiaSmi.SetGPUPower(gpu_power);
+                }
+            }
 
             if (gpu_power >= AsusACPI.MinGPUPower && gpu_power <= AsusACPI.MaxGPUPower && Program.acpi.DeviceGet(AsusACPI.GPU_POWER) >= 0)
                 Program.acpi.DeviceSet(AsusACPI.GPU_POWER, gpu_power, "PowerLimit TGP (GPU VAR)");

@@ -7,6 +7,7 @@ using Ryzen;
 using System.Diagnostics;
 using System.Management;
 using System.Windows.Forms.DataVisualization.Charting;
+using GHelper.Gpu;
 
 namespace GHelper
 {
@@ -35,6 +36,7 @@ namespace GHelper
 
         static int gpuPowerBase = 0;
         static bool isGPUPower => gpuPowerBase > 0;
+        static bool isEGpu => GPUDeviceControl.IsExternalGpu;
 
         public Fans()
         {
@@ -432,7 +434,7 @@ namespace GHelper
             AppConfig.SetMode("gpu_boost", trackGPUBoost.Value);
             AppConfig.SetMode("gpu_temp", trackGPUTemp.Value);
 
-            if (isGPUPower) AppConfig.SetMode("gpu_power", trackGPUPower.Value);
+            if (isGPUPower || isEGpu) AppConfig.SetMode("gpu_power", trackGPUPower.Value);
 
             modeControl.SetGPUPower();
             modeControl.SetGPUClocks(true);
@@ -614,7 +616,23 @@ namespace GHelper
             gpuPowerBase = Program.acpi.DeviceGet(AsusACPI.GPU_BASE);
             if (gpuPowerBase >= 0) Logger.WriteLine($"ReadGPUPowerBase: {gpuPowerBase}");
 
-            panelGPUPower.Visible = isGPUPower;
+            var gpuReady = isEGpu && nvControl is not null;
+            if (gpuReady)
+            {
+                gpuPowerBase = 0;
+
+                trackGPUPower.Minimum = NvidiaSmi.GetGPUPower("min_limit");
+                trackGPUPower.Maximum = NvidiaSmi.GetGPUPower("max_limit");
+
+                var gpu_power = AppConfig.GetMode("gpu_power");
+                if (gpu_power <= 0)
+                    gpu_power = NvidiaSmi.GetGPUPower("limit");
+                trackGPUPower.Value = Math.Max(Math.Min(gpu_power, trackGPUPower.Maximum), trackGPUPower.Minimum);
+
+                VisualiseGPUSettings();
+            }
+
+            panelGPUPower.Visible = isGPUPower || gpuReady;
             if (!isGPUPower) return;
 
             int maxGPUPower = NvidiaSmi.GetMaxGPUPower();

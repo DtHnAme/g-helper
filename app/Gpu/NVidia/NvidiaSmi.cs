@@ -38,6 +38,28 @@ public static class NvidiaSmi
         else return 175;
     }
 
+    public static void SetGPUPower(int power)
+    {
+        string output = RunNvidiaSmiCommand($"-pl {power}");
+        if (!output.Contains("All done"))
+        {
+            Debug.WriteLine("SetGPUPower failed");
+        }
+    }
+
+    public static int GetGPUPower(string properties)
+    {
+        string output = RunNvidiaSmiCommand($"--query-gpu=power.{properties} --format csv,noheader,nounits");
+        output = output.Trim().Trim('\n', '\r').Replace(".00","").Replace(",00", "");
+
+        if (float.TryParse(output, out float value))
+        {
+            return (int) value;
+        }
+
+        return 0;
+    }
+
     public static int GetMaxGPUPower()
     {
         string output = RunNvidiaSmiCommand("--query-gpu=power.max_limit --format csv,noheader,nounits");
