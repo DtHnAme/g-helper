@@ -117,6 +117,7 @@ namespace GHelper
             checkNoOverdrive = new CheckBox();
             checkBootSound = new CheckBox();
             checkUSBC = new CheckBox();
+            checkKeyboardOSD = new CheckBox();
             checkVariBright = new CheckBox();
             checkGpuApps = new CheckBox();
             checkGPUFix = new CheckBox();
@@ -1196,6 +1197,7 @@ namespace GHelper
             panelSettings.Controls.Add(checkBootSound);
             panelSettings.Controls.Add(checkUSBC);
             panelSettings.Controls.Add(checkVariBright);
+            panelSettings.Controls.Add(checkKeyboardOSD);
             panelSettings.Controls.Add(checkGpuApps);
             panelSettings.Controls.Add(checkGPUFix);
             panelSettings.Controls.Add(checkOptimalBrightness);
@@ -1284,6 +1286,19 @@ namespace GHelper
             checkUSBC.TabIndex = 4;
             checkUSBC.Text = "Keep GPU disabled on USB-C charger in Optimized mode";
             checkUSBC.UseVisualStyleBackColor = true;
+            // 
+            // checkKeyboardOSD
+            // 
+            checkKeyboardOSD.AutoSize = true;
+            checkKeyboardOSD.Dock = DockStyle.Top;
+            checkKeyboardOSD.Location = new Point(18, 204);
+            checkKeyboardOSD.Margin = new Padding(4, 3, 4, 3);
+            checkKeyboardOSD.Name = "checkKeyboardOSD";
+            checkKeyboardOSD.Padding = new Padding(3);
+            checkKeyboardOSD.Size = new Size(802, 40);
+            checkKeyboardOSD.TabIndex = 14;
+            checkKeyboardOSD.Text = "Keyboard OSD";
+            checkKeyboardOSD.UseVisualStyleBackColor = true;
             // 
             // checkVariBright
             // 
@@ -1766,6 +1781,7 @@ namespace GHelper
         private CheckBox checkTopmost;
         private CheckBox checkNoOverdrive;
         private CheckBox checkUSBC;
+        private CheckBox checkKeyboardOSD;
         private CheckBox checkVariBright;
         private CheckBox checkGpuApps;
         private PictureBox pictureBacklight;

@@ -773,5 +773,10 @@ public static class AppConfig
         return Get("auto_status_led", 1) == 1;
     }
 
+    public static bool IsKeyboardOSD()
+    {
+        return Get("keyboard_osd", 1) == 1;
+    }
+
 
 }

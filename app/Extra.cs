@@ -178,6 +178,7 @@ namespace GHelper
             checkNoOverdrive.Text = Properties.Strings.DisableOverdrive;
             checkTopmost.Text = Properties.Strings.WindowTop;
             checkUSBC.Text = Properties.Strings.OptimizedUSBC;
+            checkKeyboardOSD.Text = Properties.Strings.Keyboard + "OSD";
             checkAutoToggleClamshellMode.Text = Properties.Strings.ToggleClamshellMode;
 
             labelBacklightKeyboard.Text = Properties.Strings.Keyboard;
@@ -477,6 +478,9 @@ namespace GHelper
 
             checkUSBC.Checked = AppConfig.Is("optimized_usbc");
             checkUSBC.CheckedChanged += CheckUSBC_CheckedChanged;
+
+            checkKeyboardOSD.Checked = AppConfig.IsKeyboardOSD();
+            checkKeyboardOSD.CheckedChanged += CheckKeyboardOSD_CheckedChanged;
 
             sliderBrightness.Value = InputDispatcher.GetBacklight();
             sliderBrightness.ValueChanged += SliderBrightness_ValueChanged;
@@ -838,6 +842,11 @@ namespace GHelper
         private void CheckUSBC_CheckedChanged(object? sender, EventArgs e)
         {
             AppConfig.Set("optimized_usbc", (checkUSBC.Checked ? 1 : 0));
+        }
+
+        private void CheckKeyboardOSD_CheckedChanged(object? sender, EventArgs e)
+        {
+            AppConfig.Set("keyboard_osd", (checkKeyboardOSD.Checked ? 1 : 0));
         }
 
         private void PictureHelp_Click(object? sender, EventArgs e)

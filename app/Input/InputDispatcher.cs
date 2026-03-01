@@ -73,11 +73,14 @@ namespace GHelper.Input
         {
             var onBattery = SystemInformation.PowerStatus.PowerLineStatus != PowerLineStatus.Online;
             var backlight = GetBacklight();
-            var brightness = Program.lpcIo.KeyboardBrightness;
-            var fnPressed = Program.lpcIo.FNState;
-            if (backlight != brightness && brightness <= 3 && backlightActivity && fnPressed)
+            if (AppConfig.IsKeyboardOSD())
             {
-                backlight = UpdateBacklight(onBattery, brightness);
+                var brightness = Program.lpcIo.KeyboardBrightness;
+                var fnPressed = Program.lpcIo.FNState;
+                if (backlight != brightness && brightness <= 3 && backlightActivity && fnPressed)
+                {
+                    backlight = UpdateBacklight(onBattery, brightness);
+                }
             }
 
             if (backlight == 0) return;
@@ -336,18 +339,22 @@ namespace GHelper.Input
             if (e.KeyCode == Keys.Capital)
             {
                 var capsLock = !Control.IsKeyLocked(Keys.Capital);
-                if (!AppConfig.IsAutoStatusLed()) Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock,  capsLock);
-                Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
+                if (!AppConfig.IsAutoStatusLed())
+                    Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock, capsLock);
+                if (AppConfig.IsKeyboardOSD())
+                    Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
             }
             if (e.KeyCode == Keys.NumLock)
             {
                 var numLock = !Control.IsKeyLocked(Keys.NumLock);
-                Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff, ToastIcon.CapsLock);
+                if (AppConfig.IsKeyboardOSD())
+                    Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff, ToastIcon.CapsLock);
             }
             if (e.KeyCode == Keys.F24)
             {
                 var padState = !GetTouchpadState();
-                Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
+                if (AppConfig.IsKeyboardOSD())
+                    Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
             }
 
             var fnPressed = Program.lpcIo.FNState;
