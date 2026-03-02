@@ -89,20 +89,10 @@ namespace GHelper.UI
                 }
             }
         }
-        private bool _touch = true;
-        public bool Touch
-        {
-            get => _touch;
-            set
-            {
-                _touch = value;
-            }
-        }
 
 
         protected override bool IsInputKey(Keys keyData)
         {
-            if (!_touch) return base.IsInputKey(keyData);
             switch (keyData)
             {
                 case Keys.Right:
@@ -117,23 +107,20 @@ namespace GHelper.UI
 
         protected override void OnKeyDown(KeyEventArgs e)
         {
-            if (!_touch)
+
+            switch (e.KeyCode)
             {
-
-                switch (e.KeyCode)
-                {
-                    case Keys.Right:
-                    case Keys.Up:
-                        Value = Math.Min(Max, Value + Step);
-                        break;
-                    case Keys.Left:
-                    case Keys.Down:
-                        Value = Math.Max(Min, Value - Step);
-                        break;
-                }
-
-                AccessibilityNotifyClients(AccessibleEvents.Focus, 0);
+                case Keys.Right:
+                case Keys.Up:
+                    Value = Math.Min(Max, Value + Step);
+                    break;
+                case Keys.Left:
+                case Keys.Down:
+                    Value = Math.Max(Min, Value - Step);
+                    break;
             }
+
+            AccessibilityNotifyClients(AccessibleEvents.Focus, 0);
 
             base.OnKeyDown(e);
         }
@@ -179,7 +166,6 @@ namespace GHelper.UI
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            if (!_touch) return;
 
             Focus();
 
@@ -213,7 +199,7 @@ namespace GHelper.UI
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            if (_moving && _touch)
+            if (_moving)
             {
                 _calculateValue(e);
             }
@@ -222,7 +208,6 @@ namespace GHelper.UI
         protected override void OnMouseUp(MouseEventArgs e)
         {
             base.OnMouseUp(e);
-            if (!_touch) return;
             _moving = false;
         }
 

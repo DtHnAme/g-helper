@@ -41,7 +41,6 @@ namespace GHelper.Battery
 
         public static void AutoBattery(bool init = false)
         {
-            if (AppConfig.IsN155A()) return;
             if (chargeFull && !init) SetBatteryLimitFull();
             else SetBatteryChargeLimit();
         }
