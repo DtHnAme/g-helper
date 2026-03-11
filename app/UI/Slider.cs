@@ -90,6 +90,14 @@ namespace GHelper.UI
             }
         }
 
+        private bool _constraint = false;
+
+        public bool Constraint
+        {
+            get => _constraint;
+            set => _constraint = value;
+        }
+
 
         protected override bool IsInputKey(Keys keyData)
         {
@@ -154,9 +162,18 @@ namespace GHelper.UI
             _radius = 0.4F * ClientSize.Height;
             _barSize = new SizeF(ClientSize.Width - 2 * _radius, ClientSize.Height * 0.15F);
             _barPos = new PointF(_radius, (ClientSize.Height - _barSize.Height) / 2);
-            _thumbPos = new PointF(
-                _barSize.Width / (Max - Min) * (Value - Min) + _barPos.X,
-                _barPos.Y + 0.5f * _barSize.Height);
+            if (_constraint)
+            {
+                _thumbPos = new PointF(
+                    _barSize.Width / Max * Value + _barPos.X,
+                    _barPos.Y + 0.5f * _barSize.Height);
+            }
+            else
+            {
+                _thumbPos = new PointF(
+                    _barSize.Width / (Max - Min) * (Value - Min) + _barPos.X,
+                    _barPos.Y + 0.5f * _barSize.Height);
+            }
             Invalidate();
         }
 
@@ -188,11 +205,23 @@ namespace GHelper.UI
             {
                 thumbX = _barPos.X;
             }
+            if (thumbX < (float) Min / Max * _barSize.Width + _barPos.X && _constraint)
+            {
+                thumbX = (float) Min / Max * _barSize.Width + _barPos.X;
+            }
             else if (thumbX > _barPos.X + _barSize.Width)
             {
                 thumbX = _barPos.X + _barSize.Width;
             }
-            Value = (int)Math.Round(Min + (thumbX - _barPos.X) * (Max - Min) / _barSize.Width);
+
+            if (_constraint)
+            {
+                Value = (int)Math.Round((thumbX - _barPos.X) * Max / _barSize.Width);
+            }
+            else
+            {
+                Value = (int)Math.Round(Min + (thumbX - _barPos.X) * (Max - Min) / _barSize.Width);
+            }
 
         }
 

@@ -29,6 +29,10 @@ namespace GHelper.Battery
         {
             chargeFull = true;
             Program.acpi.DeviceSet(AsusACPI.BatteryLimit, 100, "BatteryLimit");
+
+            Program.lpcIo.ChargeStopThreshold = 0;
+            Program.lpcIo.ChargeStartThreshold = 0;
+
             Program.settingsForm.VisualiseBatteryFull();
         }
 
@@ -60,10 +64,13 @@ namespace GHelper.Battery
 
             Program.acpi.DeviceSet(AsusACPI.BatteryLimit, limit, "BatteryLimit");
 
+            Program.lpcIo.ChargeStopThreshold = limit;
+            Program.lpcIo.ChargeStartThreshold = limit - 10;
+
             AppConfig.Set("charge_limit", limit);
             chargeFull = false;
 
-            Program.settingsForm.VisualiseBattery(limit);
+            // Program.settingsForm.VisualiseBattery(limit);
         }
 
         public static void BatteryReport()

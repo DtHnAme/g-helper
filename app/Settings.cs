@@ -47,6 +47,7 @@ namespace GHelper
 
         bool batteryMouseOver = false;
         bool batteryFullMouseOver = false;
+        bool batterySliderMouseOver = false;
 
         bool sliderGammaIgnore = false;
 
@@ -225,6 +226,8 @@ namespace GHelper
 
             buttonUpdates.Click += ButtonUpdates_Click;
 
+            sliderBattery.MouseEnter += SliderBattery_MouseEnter;
+            sliderBattery.MouseLeave += SliderBattery_MouseLeave;
             sliderBattery.MouseUp += SliderBattery_MouseUp;
             sliderBattery.KeyUp += SliderBattery_KeyUp;
             sliderBattery.ValueChanged += SliderBattery_ValueChanged;
@@ -236,6 +239,7 @@ namespace GHelper
             labelCharge.MouseEnter += PanelBattery_MouseEnter;
             labelCharge.MouseLeave += PanelBattery_MouseLeave;
             labelBattery.Click += LabelBattery_Click;
+            labelBatteryTitle.Click += LabelBattery_Click; 
 
             buttonPeripheral1.Click += ButtonPeripheral_Click;
             buttonPeripheral2.Click += ButtonPeripheral_Click;
@@ -316,6 +320,20 @@ namespace GHelper
         private void SliderBattery_KeyUp(object? sender, KeyEventArgs e)
         {
             BatteryControl.SetBatteryChargeLimit(sliderBattery.Value);
+        }
+
+        private void SliderBattery_MouseEnter(object? sender, EventArgs e)
+        {
+            batterySliderMouseOver = true;
+
+            sliderBattery.Value = AppConfig.Get("charge_limit", 100);
+
+            VisualiseBatteryTitle(sliderBattery.Value);
+        }
+
+        private void SliderBattery_MouseLeave(object? sender, EventArgs e)
+        {
+            batterySliderMouseOver = false;
         }
 
         private void SliderBattery_MouseUp(object? sender, MouseEventArgs e)
@@ -1480,7 +1498,7 @@ namespace GHelper
             if (HardwareControl.batteryTime is null) return;
 
             var timeSpan = (TimeSpan) (DateTime.Now - HardwareControl.batteryTime);
-            if (Program.settingsForm.IsHandleCreated)
+            if (Program.settingsForm.IsHandleCreated && !batteryMouseOver && !batteryFullMouseOver)
             {
                 Program.settingsForm.BeginInvoke(delegate
                 {
@@ -1503,6 +1521,7 @@ namespace GHelper
             string gpuTemp = "";
             string battery = "";
             string charge = "";
+            int capacity = 0;
 
             HardwareControl.ReadSensors();
             Task.Run((Action)PeripheralsProvider.RefreshBatteryForAllDevices);
@@ -1512,6 +1531,7 @@ namespace GHelper
 
             if (HardwareControl.batteryCapacity > 0)
             {
+                capacity = (int) Math.Round(HardwareControl.batteryCapacity, 1);
                 charge = Properties.Strings.BatteryCharge + ": " + HardwareControl.batteryCharge;
             }
 
@@ -1544,12 +1564,18 @@ namespace GHelper
                     if (HardwareControl.midFan is not null)
                         labelMidFan.Text = "Mid " + HardwareControl.midFan;
 
+                    if (!batterySliderMouseOver)
+                    {
+                        sliderBattery.Value = capacity;
+                        sliderBattery.AccessibleName = labelBatteryTitle.Text = charge;
+                    }
+
                     var power = Program.lpcIo.GetTypeCChargerPower();
-                    if (power > 0)
+                    if (power > 0 && !batteryMouseOver && !batteryFullMouseOver)
                         labelCharge.Text = Properties.Strings.ChargerPower + " " + power + "W";
 
                     labelBattery.Text = battery;
-                    if (!batteryMouseOver && !batteryFullMouseOver) labelCharge.Text = charge;
+                    // if (!batteryMouseOver && !batteryFullMouseOver) labelCharge.Text = charge;
 
                     //panelPerformance.AccessibleName = labelPerf.Text + " " + trayTip;
                 });

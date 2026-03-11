@@ -22,6 +22,8 @@ public class LpcIO
     private const ushort FN_STATE_REG = 0x05;
     private const ushort KEYBOARD_STATE_REG = 0x11;
     private const ushort PERFORMANCE_MODE_REG = 0xB1;
+    private const ushort CHARGE_START_THRESHOLD_REG = 0xBC;
+    private const ushort CHARGE_STOP_THRESHOLD_REG = 0xBB;
     private const ushort EC_CMD_REG = 0x30;
     private readonly ushort[] TEMPERATURE_REG = [0x62, 0x6E, 0x6F, 0x70, 0x72];
     private readonly ushort[] FAN_TACHOMETER_REG = [0x77, 0x7A];
@@ -69,6 +71,18 @@ public class LpcIO
     {
         get => (_port.ReadByteRam(FN_STATE_REG) & 1) != 0;
         set => _port.WriteByteRam(FN_STATE_REG, value ? (byte) 1 : (byte) 0);
+    }
+
+    public int ChargeStartThreshold
+    {
+        get => _port.ReadByteRam(CHARGE_START_THRESHOLD_REG);
+        set => _port.WriteByteRam(CHARGE_START_THRESHOLD_REG, (byte) value);
+    }
+
+    public int ChargeStopThreshold
+    {
+        get => _port.ReadByteRam(CHARGE_STOP_THRESHOLD_REG);
+        set => _port.WriteByteRam(CHARGE_STOP_THRESHOLD_REG, (byte) value);
     }
 
     public bool KeyboardDisabled
