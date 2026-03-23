@@ -349,22 +349,22 @@ public class AsusACPI
     public void Control(uint dwIoControlCode, byte[] lpInBuffer, byte[] lpOutBuffer)
     {
 
-        uint lpBytesReturned = 0;
-        DeviceIoControl(
-            handle,
-            dwIoControlCode,
-            lpInBuffer,
-            (uint)lpInBuffer.Length,
-            lpOutBuffer,
-            (uint)lpOutBuffer.Length,
-            ref lpBytesReturned,
-            IntPtr.Zero
-        );
+        // uint lpBytesReturned = 0;
+        // DeviceIoControl(
+        //     handle,
+        //     dwIoControlCode,
+        //     lpInBuffer,
+        //     (uint)lpInBuffer.Length,
+        //     lpOutBuffer,
+        //     (uint)lpOutBuffer.Length,
+        //     ref lpBytesReturned,
+        //     IntPtr.Zero
+        // );
     }
 
     public void Close()
     {
-        CloseHandle(handle);
+        // CloseHandle(handle);
     }
 
 
@@ -859,6 +859,7 @@ public class AsusACPI
 
     public void SubscribeToEvents(Action<object, EventArrivedEventArgs> EventHandler)
     {
+        if (AppConfig.IsN155A()) return;
         try
         {
             ManagementEventWatcher watcher = new ManagementEventWatcher();
