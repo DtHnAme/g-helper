@@ -339,8 +339,6 @@ namespace GHelper.Input
             if (e.KeyCode == Keys.Capital)
             {
                 var capsLock = !Control.IsKeyLocked(Keys.Capital);
-                if (!AppConfig.IsAutoStatusLed())
-                    Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock, capsLock);
                 if (AppConfig.IsKeyboardOSD())
                     Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
             }
@@ -1319,7 +1317,7 @@ namespace GHelper.Input
         public static void SetStatusLED(bool status)
         {
             AppConfig.Set("auto_status_led", status ? 1 : 0);
-            Program.lpcIo.LockStatusLed = !status;
+            Program.lpcIo.LedByPassMode = !status;
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.Power, status);
             Program.acpi.DeviceSet(AsusACPI.StatusLed, status ? 7 : 0, "StatusLED");
         }
@@ -1332,8 +1330,6 @@ namespace GHelper.Input
             if (auto) return;
             var isOnline = SystemInformation.PowerStatus.PowerLineStatus.Equals(PowerLineStatus.Online);
             var isFull = HardwareControl.batteryCapacity.Equals(100);
-            var isKeyLocked = Control.IsKeyLocked(Keys.CapsLock);
-            Program.lpcIo.SetStatusLed(LpcIO.StatusLed.CapsLock, isKeyLocked);
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.BatteryCharging, isOnline && !isFull);
             Program.lpcIo.SetStatusLed(LpcIO.StatusLed.BatteryFull, isOnline && isFull);
         }

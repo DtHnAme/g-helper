@@ -20,6 +20,7 @@ public class LpcIO
 
     private const ushort EC_RAM_BASE_ADDR = 0x0400;
     private const ushort FN_STATE_REG = 0x05;
+    private const ushort LED_BYPASS_REG = 0x55;
     private const ushort KEYBOARD_STATE_REG = 0x11;
     private const ushort PERFORMANCE_MODE_REG = 0xB1;
     private const ushort CHARGE_START_THRESHOLD_REG = 0xBC;
@@ -59,6 +60,12 @@ public class LpcIO
     {
         get => _port.ReadByteRam(PERFORMANCE_MODE_REG);
         set => _port.WriteByteRam(PERFORMANCE_MODE_REG, (byte) value);
+    }
+
+    public bool LedByPassMode
+    {
+        get => _port.ReadByteRam(LED_BYPASS_REG) != 0;
+        set => _port.WriteByteRam(LED_BYPASS_REG, value ? (byte) 1 : (byte) 0);
     }
 
     public bool LockStatusLed
