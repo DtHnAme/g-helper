@@ -95,6 +95,10 @@ namespace GHelper
             labelCPU = new Label();
             labelLeftCPU = new Label();
             trackCPU = new TrackBar();
+            panelPerfMode = new Panel();
+            labelPerfMode = new Label();
+            labelLeftPerfMode = new Label();
+            trackPerfMode = new TrackBar();
             panelFast = new Panel();
             labelFast = new Label();
             labelLeftFast = new Label();
@@ -185,6 +189,8 @@ namespace GHelper
             ((System.ComponentModel.ISupportInitialize)trackCPU).BeginInit();
             panelFast.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trackFast).BeginInit();
+            panelPerfMode.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)trackPerfMode).BeginInit();
             panelSlow.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)trackSlow).BeginInit();
             panelTotal.SuspendLayout();
@@ -883,6 +889,7 @@ namespace GHelper
             panelPower.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panelPower.Controls.Add(panelApplyPower);
             panelPower.Controls.Add(panelCPU);
+            panelPower.Controls.Add(panelPerfMode);
             panelPower.Controls.Add(panelFast);
             panelPower.Controls.Add(panelSlow);
             panelPower.Controls.Add(panelTotal);
@@ -1019,6 +1026,55 @@ namespace GHelper
             trackFast.TickFrequency = 5;
             trackFast.TickStyle = TickStyle.TopLeft;
             trackFast.Value = 80;
+            // 
+            // panelFast
+            // 
+            panelPerfMode.AutoSize = true;
+            panelPerfMode.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            panelPerfMode.Controls.Add(labelPerfMode);
+            panelPerfMode.Controls.Add(labelLeftPerfMode);
+            panelPerfMode.Controls.Add(trackPerfMode);
+            panelPerfMode.Dock = DockStyle.Top;
+            panelPerfMode.Location = new Point(0, 556);
+            panelPerfMode.Margin = new Padding(4);
+            panelPerfMode.MaximumSize = new Size(0, 124);
+            panelPerfMode.Name = "panelPerfMode";
+            panelPerfMode.Size = new Size(520, 124);
+            panelPerfMode.TabIndex = 45;
+            // 
+            // labelPerfMode
+            // 
+            labelPerfMode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            labelPerfMode.Location = new Point(396, 8);
+            labelPerfMode.Margin = new Padding(4, 0, 4, 0);
+            labelPerfMode.Name = "labelPerfMode";
+            labelPerfMode.Size = new Size(114, 32);
+            labelPerfMode.TabIndex = 13;
+            labelPerfMode.Text = "Disabled";
+            labelPerfMode.TextAlign = ContentAlignment.TopRight;
+            // 
+            // labelLeftPerfMode
+            // 
+            labelLeftPerfMode.AutoSize = true;
+            labelLeftPerfMode.Location = new Point(10, 8);
+            labelLeftPerfMode.Margin = new Padding(4, 0, 4, 0);
+            labelLeftPerfMode.Name = "labelLeftPerfMode";
+            labelLeftPerfMode.Size = new Size(65, 32);
+            labelLeftPerfMode.TabIndex = 12;
+            labelLeftPerfMode.Text = "PMode";
+            // 
+            // trackPerfMode
+            // 
+            trackPerfMode.Location = new Point(6, 48);
+            trackPerfMode.Margin = new Padding(4, 2, 4, 2);
+            trackPerfMode.Maximum = 3;
+            trackPerfMode.Minimum = 0;
+            trackPerfMode.Name = "trackPerfMode";
+            trackPerfMode.Size = new Size(508, 90);
+            trackPerfMode.TabIndex = 11;
+            trackPerfMode.TickFrequency = 5;
+            trackPerfMode.TickStyle = TickStyle.TopLeft;
+            trackPerfMode.Value = 0;
             // 
             // panelSlow
             // 
@@ -1789,6 +1845,9 @@ namespace GHelper
             panelFast.ResumeLayout(false);
             panelFast.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trackFast).EndInit();
+            panelPerfMode.ResumeLayout(false);
+            panelPerfMode.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)trackPerfMode).EndInit();
             panelSlow.ResumeLayout(false);
             panelSlow.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)trackSlow).EndInit();
@@ -1889,6 +1948,10 @@ namespace GHelper
         private RComboBox comboBoost;
         private PictureBox picturePerf;
         private Label labelFans;
+        private Panel panelPerfMode;
+        private Label labelPerfMode;
+        private Label labelLeftPerfMode;
+        private TrackBar trackPerfMode;
         private Panel panelFast;
         private Label labelFast;
         private Label labelLeftFast;

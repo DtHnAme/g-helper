@@ -238,6 +238,8 @@ namespace GHelper.Mode
             bool applyPower = AppConfig.IsMode("auto_apply_power");
             bool applyFans = AppConfig.IsMode("auto_apply");
 
+            int perfMode = AppConfig.GetMode("perf_mode", 0);
+
             if (applyPower && !applyFans && (AppConfig.IsFanRequired() || AppConfig.IsManualModeRequired()))
             {
                 AutoFans(true);
@@ -245,6 +247,8 @@ namespace GHelper.Mode
             }
 
             if (applyPower) SetPower(launchAsAdmin);
+            if (perfMode != 0)
+                Program.lpcIo.PerformanceMode = perfMode;
 
             Thread.Sleep(500);
             SetGPUPower();

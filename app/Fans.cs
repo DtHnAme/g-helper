@@ -136,16 +136,19 @@ namespace GHelper
             trackSlow.Scroll += TrackSlow_Scroll;
             trackFast.Scroll += TrackFast_Scroll;
             trackCPU.Scroll += TrackCPU_Scroll;
+            trackPerfMode.Scroll += TrackPerfMode_Scroll;
 
             trackFast.MouseUp += TrackPower_MouseUp;
             trackCPU.MouseUp += TrackPower_MouseUp;
             trackTotal.MouseUp += TrackPower_MouseUp;
             trackSlow.MouseUp += TrackPower_MouseUp;
+            trackPerfMode.MouseUp += TrackPower_MouseUp;
 
             trackFast.KeyUp += TrackPower_KeyUp;
             trackCPU.KeyUp += TrackPower_KeyUp;
             trackTotal.KeyUp += TrackPower_KeyUp;
             trackSlow.KeyUp += TrackPower_KeyUp;
+            trackPerfMode.KeyUp += TrackPower_KeyUp;
 
             checkApplyFans.Click += CheckApplyFans_Click;
             checkApplyPower.Click += CheckApplyPower_Click;
@@ -1031,6 +1034,7 @@ namespace GHelper
             int limit_slow = AppConfig.GetMode("limit_slow", limit_total);
             int limit_fast = AppConfig.GetMode("limit_fast", limit_total);
             int limit_cpu = AppConfig.GetMode("limit_cpu", AsusACPI.DefaultCPU);
+            int perf_mode = AppConfig.GetMode("perf_mode", 0);
 
             if (limit_total > AsusACPI.MaxTotal) limit_total = AsusACPI.MaxTotal;
             if (limit_total < AsusACPI.MinTotal) limit_total = AsusACPI.MinTotal;
@@ -1050,6 +1054,7 @@ namespace GHelper
             trackFast.Value = limit_fast;
 
             SavePower();
+            OverridePower(perf_mode);
 
         }
 
@@ -1064,6 +1069,45 @@ namespace GHelper
             AppConfig.SetMode("limit_slow", trackSlow.Value);
             AppConfig.SetMode("limit_cpu", trackCPU.Value);
             AppConfig.SetMode("limit_fast", trackFast.Value);
+        }
+
+        private void OverridePower(int perfMode)
+        {
+            if (!AppConfig.IsN155A())
+                return;
+
+            string[] modeNames = [
+                Properties.Strings.Default, Properties.Strings.Silent, Properties.Strings.StandardMode, Properties.Strings.PerformanceMode
+            ];
+            
+            switch (perfMode)
+            {
+                case 1:
+                    trackTotal.Value = trackFast.Value = trackSlow.Value = 25;
+                    break;
+                case 2:
+                    trackTotal.Value = 45;
+                    trackFast.Value = 65;
+                    trackSlow.Value = 54;
+                    break;
+                case 3:
+                    trackTotal.Value = trackFast.Value = trackSlow.Value = 65;
+                    break;
+            }
+            
+            trackPerfMode.Value = perfMode;
+
+            labelTotal.Text = trackTotal.Value.ToString() + "W";
+            labelFast.Text = trackFast.Value.ToString() + "W";
+            labelSlow.Text = trackSlow.Value.ToString() + "W";
+
+            labelPerfMode.Text = modeNames[trackPerfMode.Value];
+
+            AppConfig.SetMode("limit_total", trackTotal.Value);
+            AppConfig.SetMode("limit_slow", trackSlow.Value);
+            AppConfig.SetMode("limit_cpu", trackCPU.Value);
+            AppConfig.SetMode("limit_fast", trackFast.Value);
+            AppConfig.SetMode("perf_mode", trackPerfMode.Value);
         }
 
         private void TrackTotal_Scroll(object? sender, EventArgs e)
@@ -1092,6 +1136,11 @@ namespace GHelper
         {
             if (trackCPU.Value > trackTotal.Value) trackTotal.Value = trackCPU.Value;
             SavePower();
+        }
+
+        private void TrackPerfMode_Scroll(object? sender, EventArgs e)
+        {
+            OverridePower(trackPerfMode.Value);
         }
 
         public void InitFans()
