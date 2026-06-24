@@ -15,8 +15,6 @@ public class LpcIO
     private const ushort BATTERY_CHG_CURRENT_REGISTER = 0x509;
     private const ushort BATTERY_CHG_VOLT_REGISTER = 0x521;
     private const ushort LOCK_LED_REGISTER = 0x0742;
-    private const ushort CHARGER_POWER_C1_REGISTER = 0x07C0;
-    private const ushort CHARGER_POWER_C2_REGISTER = 0x07C6;
     private const ushort KEYBOARD_BACKLIGHT_REGISTER = 0x0F05;
     private const ushort KEYBOARD_BACKLIGHT_TIMEOUT_REGISTER = 0x0FC6;
 
@@ -25,6 +23,8 @@ public class LpcIO
     private const ushort LED_BYPASS_REG = 0x55;
     private const ushort KEYBOARD_STATE_REG = 0x11;
     private const ushort PERFORMANCE_MODE_REG = 0xB1;
+    private const ushort CHARGE_POWER_VOLT_REG = 0xAF;
+    private const ushort CHARGE_POWER_CURRENT_REG = 0xB5;
     private const ushort CHARGE_START_THRESHOLD_REG = 0xBC;
     private const ushort CHARGE_STOP_THRESHOLD_REG = 0xBB;
     private const ushort EC_CMD_REG = 0x30;
@@ -191,10 +191,9 @@ public class LpcIO
 
     public int GetTypeCChargerPower()
     {
-        return Math.Max(
-            _port.ReadByteDirect(CHARGER_POWER_C1_REGISTER),
-            _port.ReadByteDirect(CHARGER_POWER_C2_REGISTER)
-        );
+        var current = _port.ReadByteRam(CHARGE_POWER_CURRENT_REG - 1) << 8 | _port.ReadByteRam(CHARGE_POWER_CURRENT_REG);
+        var volt = _port.ReadByteRam(CHARGE_POWER_VOLT_REG);
+        return current * volt / 10000;
     }
 
     public bool GetStatusLed(StatusLed status)
