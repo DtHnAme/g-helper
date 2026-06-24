@@ -131,6 +131,13 @@ public static class HardwareControl
 
                 chargeCapacity = Convert.ToDecimal(obj["RemainingCapacity"]);
 
+                var chargeWatt = Program.lpcIo.GetBatteryCurrentWatt();
+                if (chargeWatt is not null)
+                {
+                    batteryRate = (decimal?)chargeWatt;
+                    return;
+                }
+
                 decimal? discharge = Program.acpi.GetBatteryDischarge();
                 if (discharge is not null)
                 {

@@ -12,6 +12,8 @@ public class LpcIO
     private const byte CHIP_ID_REGISTER = 0x20;
 
     private const ushort GPIO_LED_REGISTER = 0x1601;
+    private const ushort BATTERY_CHG_CURRENT_REGISTER = 0x509;
+    private const ushort BATTERY_CHG_VOLT_REGISTER = 0x521;
     private const ushort LOCK_LED_REGISTER = 0x0742;
     private const ushort CHARGER_POWER_C1_REGISTER = 0x07C0;
     private const ushort CHARGER_POWER_C2_REGISTER = 0x07C6;
@@ -176,6 +178,15 @@ public class LpcIO
     public int GetGpuTemp()
     {
         return TryGetValue(TEMPERATURE_REG[4], ref _gpuTemperature);
+    }
+
+    public float? GetBatteryCurrentWatt()
+    {
+        var current = (short)(_port.ReadByteDirect(BATTERY_CHG_CURRENT_REGISTER - 1) << 8 | _port.ReadByteDirect(BATTERY_CHG_CURRENT_REGISTER));
+        var volt = (short)(_port.ReadByteDirect(BATTERY_CHG_VOLT_REGISTER - 1) << 8 | _port.ReadByteDirect(BATTERY_CHG_VOLT_REGISTER));
+        if (volt == 0)
+            return null;
+        return current * volt / 1000000.0f;
     }
 
     public int GetTypeCChargerPower()
