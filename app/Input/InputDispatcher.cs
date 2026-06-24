@@ -336,23 +336,28 @@ namespace GHelper.Input
 
         public void KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Capital)
+            if (AppConfig.IsKeyboardOSD())
             {
-                var capsLock = !Control.IsKeyLocked(Keys.Capital);
-                if (AppConfig.IsKeyboardOSD())
-                    Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff, ToastIcon.CapsLock);
-            }
-            if (e.KeyCode == Keys.NumLock)
-            {
-                var numLock = !Control.IsKeyLocked(Keys.NumLock);
-                if (AppConfig.IsKeyboardOSD())
-                    Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff, ToastIcon.CapsLock);
-            }
-            if (e.KeyCode == Keys.F24)
-            {
-                var padState = !GetTouchpadState();
-                if (AppConfig.IsKeyboardOSD())
-                    Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off, ToastIcon.Touchpad);
+                if (e.KeyCode == Keys.Capital)
+                {
+                    var capsLock = !Control.IsKeyLocked(Keys.Capital);
+                    Program.toast.RunToast(capsLock ? Properties.Strings.CapsLockOn : Properties.Strings.CapsLockOff,
+                        ToastIcon.CapsLock);
+                }
+
+                if (e.KeyCode == Keys.NumLock)
+                {
+                    var numLock = !Control.IsKeyLocked(Keys.NumLock);
+                    Program.toast.RunToast(numLock ? Properties.Strings.NumLockOn : Properties.Strings.NumLockOff,
+                        ToastIcon.CapsLock);
+                }
+
+                if (e.KeyCode == Keys.F24)
+                {
+                    var padState = !GetTouchpadState();
+                    Program.toast.RunToast(padState ? Properties.Strings.On : Properties.Strings.Off,
+                        ToastIcon.Touchpad);
+                }
             }
 
             var fnPressed = Program.lpcIo.FNState;
