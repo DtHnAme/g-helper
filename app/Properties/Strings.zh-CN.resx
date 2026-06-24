@@ -923,4 +923,7 @@
   <data name="Paste" xml:space="preserve">
     <value>粘贴</value>
   </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>禁用</value>
+  </data>
 </root>

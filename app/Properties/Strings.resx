@@ -923,4 +923,7 @@ Do you still want to continue?</value>
   <data name="Paste" xml:space="preserve">
     <value>Paste</value>
   </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
 </root>
