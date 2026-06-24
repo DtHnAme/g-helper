@@ -955,7 +955,11 @@ namespace GHelper
             CheckBox chk = (CheckBox)sender;
 
             AppConfig.SetMode("auto_apply", chk.Checked ? 1 : 0);
-            modeControl.SetPerformanceMode();
+            Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromMilliseconds(100));
+                modeControl.AutoFans();
+            });
 
         }
 

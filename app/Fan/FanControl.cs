@@ -54,8 +54,8 @@ namespace GHelper.Fan
                 tempCurve.Clear();
                 fanCurve.Clear();
 
-                InitCurve(AsusFan.CPU);
-                InitCurve(AsusFan.GPU);
+                enabled = InitCurve(AsusFan.CPU);
+                enabled = InitCurve(AsusFan.GPU);
             }
             else
             {
@@ -119,9 +119,11 @@ namespace GHelper.Fan
             InitCurve(AsusFan.GPU);
         }
         
-        public void InitCurve(AsusFan fan)
+        public bool InitCurve(AsusFan fan)
         {
             var curve = AppConfig.GetFanConfig(fan);
+            if (IsInvalidCurve(curve, 16))
+                return false;
             var dict = new Dictionary<int, int>();
                    
             var min = FanSensorControl.DEFAULT_FAN_MIN;
@@ -151,17 +153,40 @@ namespace GHelper.Fan
             dict = new Dictionary<int, int>();
 
             var tmpCurve = GetFanCurve(fan);
+            if (IsInvalidCurve(curve, 22))
+                tmpCurve = GetDefaultFanCurve(fan);
             var length = tmpCurve.Length / 2;
             for (var i = 0; i < length; i++)
             {
                 dict.Add(tmpCurve[i], tmpCurve[i + length] * 100);
             }
             fanCurve.Add(fan, dict);
+
+            return true;
         }
 
         private byte[] GetFanCurve(AsusFan device)
         {
             return AppConfig.StringToBytes(AppConfig.GetString("fan_curve_" + device.ToString().ToLower()));
+        }
+
+        public static byte[] GetDefaultFanCurve(AsusFan device)
+        {
+            return device switch
+            {
+                AsusFan.CPU => AppConfig.StringToBytes("00-12-25-37-49-5C-6E-80-92-A5-B7-00-00-11-1A-21-28-2F-35-3A-40-44"),
+                _ => AppConfig.StringToBytes("00-12-25-37-49-5C-6E-80-92-A5-B7-00-00-11-19-21-28-2E-33-38-3E-42")
+            };
+        }
+
+        private bool IsInvalidCurve(byte[] curve, int length)
+        {
+            return curve.Length != length || IsEmptyCurve(curve);
+        }
+
+        private bool IsEmptyCurve(byte[] curve)
+        {
+            return curve.All(singleByte => singleByte == 0);
         }
 
         private void OnUpdateTemp()
