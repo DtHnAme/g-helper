@@ -420,7 +420,6 @@ namespace GHelper
             // checkBatteryResume
             //
             checkBatteryResume.AutoSize = true;
-            checkBatteryResume.ForeColor = SystemColors.GrayText;
             checkBatteryResume.Location = new Point(20, 108);
             checkBatteryResume.Margin = new Padding(0, 4, 8, 4);
             checkBatteryResume.Name = "checkBatteryResume";
@@ -438,18 +437,17 @@ namespace GHelper
             comboBatteryResumeDay.Font = new Font("Segoe UI", 9F);
             comboBatteryResumeDay.FormattingEnabled = true;
             comboBatteryResumeDay.ItemHeight = 23;
-            comboBatteryResumeDay.Location = new Point(206, 104);
+            comboBatteryResumeDay.Location = new Point(20, 144);
             comboBatteryResumeDay.Margin = new Padding(0, 4, 8, 4);
             comboBatteryResumeDay.Name = "comboBatteryResumeDay";
-            comboBatteryResumeDay.Size = new Size(140, 31);
+            comboBatteryResumeDay.Size = new Size(160, 31);
             comboBatteryResumeDay.TabIndex = 43;
             comboBatteryResumeDay.Visible = false;
             //
             // labelBatteryResumeWeek
             //
             labelBatteryResumeWeek.AutoSize = true;
-            labelBatteryResumeWeek.ForeColor = SystemColors.GrayText;
-            labelBatteryResumeWeek.Location = new Point(354, 108);
+            labelBatteryResumeWeek.Location = new Point(188, 148);
             labelBatteryResumeWeek.Margin = new Padding(8, 4, 0, 4);
             labelBatteryResumeWeek.Name = "labelBatteryResumeWeek";
             labelBatteryResumeWeek.Size = new Size(80, 25);
