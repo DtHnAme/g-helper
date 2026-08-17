@@ -2337,6 +2337,24 @@ namespace GHelper.Properties {
                 return ResourceManager.GetString("TurnOffOnBattery", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Resume charge to 100% on.
+        /// </summary>
+        internal static string ChargeResumeFull {
+            get {
+                return ResourceManager.GetString("ChargeResumeFull", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to every week.
+        /// </summary>
+        internal static string ChargeResumeEveryWeek {
+            get {
+                return ResourceManager.GetString("ChargeResumeEveryWeek", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Routes laptop screen to dGPU, maximizing FPS.

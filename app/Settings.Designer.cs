@@ -45,6 +45,9 @@ namespace GHelper
             panelBattery = new Panel();
             buttonBatteryFull = new RButton();
             sliderBattery = new Slider();
+            checkBatteryResume = new CheckBox();
+            comboBatteryResumeDay = new RComboBox();
+            labelBatteryResumeWeek = new Label();
             panelBatteryTitle = new Panel();
             labelBattery = new Label();
             pictureBattery = new PictureBox();
@@ -367,6 +370,9 @@ namespace GHelper
             panelBattery.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panelBattery.Controls.Add(buttonBatteryFull);
             panelBattery.Controls.Add(sliderBattery);
+            panelBattery.Controls.Add(checkBatteryResume);
+            panelBattery.Controls.Add(comboBatteryResumeDay);
+            panelBattery.Controls.Add(labelBatteryResumeWeek);
             panelBattery.Controls.Add(panelBatteryTitle);
             panelBattery.Dock = DockStyle.Top;
             panelBattery.Location = new Point(11, 1683);
@@ -410,7 +416,47 @@ namespace GHelper
             sliderBattery.TabIndex = 20;
             sliderBattery.Text = "sliderBattery";
             sliderBattery.Value = 100;
-            // 
+            //
+            // checkBatteryResume
+            //
+            checkBatteryResume.AutoSize = true;
+            checkBatteryResume.ForeColor = SystemColors.GrayText;
+            checkBatteryResume.Location = new Point(20, 108);
+            checkBatteryResume.Margin = new Padding(0, 4, 8, 4);
+            checkBatteryResume.Name = "checkBatteryResume";
+            checkBatteryResume.Size = new Size(180, 32);
+            checkBatteryResume.TabIndex = 42;
+            checkBatteryResume.Text = "Resume charge to 100% on";
+            checkBatteryResume.UseVisualStyleBackColor = true;
+            checkBatteryResume.Visible = false;
+            //
+            // comboBatteryResumeDay
+            //
+            comboBatteryResumeDay.BorderColor = Color.White;
+            comboBatteryResumeDay.ButtonColor = Color.FromArgb(255, 255, 255);
+            comboBatteryResumeDay.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBatteryResumeDay.Font = new Font("Segoe UI", 9F);
+            comboBatteryResumeDay.FormattingEnabled = true;
+            comboBatteryResumeDay.ItemHeight = 23;
+            comboBatteryResumeDay.Location = new Point(206, 104);
+            comboBatteryResumeDay.Margin = new Padding(0, 4, 8, 4);
+            comboBatteryResumeDay.Name = "comboBatteryResumeDay";
+            comboBatteryResumeDay.Size = new Size(140, 31);
+            comboBatteryResumeDay.TabIndex = 43;
+            comboBatteryResumeDay.Visible = false;
+            //
+            // labelBatteryResumeWeek
+            //
+            labelBatteryResumeWeek.AutoSize = true;
+            labelBatteryResumeWeek.ForeColor = SystemColors.GrayText;
+            labelBatteryResumeWeek.Location = new Point(354, 108);
+            labelBatteryResumeWeek.Margin = new Padding(8, 4, 0, 4);
+            labelBatteryResumeWeek.Name = "labelBatteryResumeWeek";
+            labelBatteryResumeWeek.Size = new Size(80, 25);
+            labelBatteryResumeWeek.TabIndex = 44;
+            labelBatteryResumeWeek.Text = "every week";
+            labelBatteryResumeWeek.Visible = false;
+            //
             // panelBatteryTitle
             // 
             panelBatteryTitle.Controls.Add(labelBattery);
@@ -2069,6 +2115,9 @@ namespace GHelper
         private RButton buttonKeyboardColor;
         private RButton buttonFans;
         private Slider sliderBattery;
+        private CheckBox checkBatteryResume;
+        private RComboBox comboBatteryResumeDay;
+        private Label labelBatteryResumeWeek;
         private Panel panelGPUTitle;
         private PictureBox pictureGPU;
         private Label labelGPU;

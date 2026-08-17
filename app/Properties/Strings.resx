@@ -279,6 +279,12 @@
   <data name="BatteryChargeLimit" xml:space="preserve">
     <value>Battery Charge Limit</value>
   </data>
+  <data name="ChargeResumeFull" xml:space="preserve">
+    <value>Resume charge to 100% on</value>
+  </data>
+  <data name="ChargeResumeEveryWeek" xml:space="preserve">
+    <value>every week</value>
+  </data>
   <data name="BatteryHealth" xml:space="preserve">
     <value>Battery Health</value>
   </data>

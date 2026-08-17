@@ -47,6 +47,48 @@ namespace GHelper.Battery
         {
             if (chargeFull && !init) SetBatteryLimitFull();
             else SetBatteryChargeLimit();
+            CheckChargeResumeSchedule();
+        }
+
+        static System.Timers.Timer chargeResumeTimer = default!;
+
+        public static void InitChargeResumeSchedule()
+        {
+            chargeResumeTimer = new System.Timers.Timer(15 * 60 * 1000); // check every 15 minutes
+            chargeResumeTimer.Elapsed += (sender, e) => CheckChargeResumeSchedule();
+            chargeResumeTimer.AutoReset = true;
+            chargeResumeTimer.Enabled = true;
+        }
+
+        // Weekly resume: if the charge limit is set below 90%, optionally let the battery
+        // charge back up to 100% on one chosen day of the week, reverting the next day.
+        public static void CheckChargeResumeSchedule()
+        {
+            int limit = AppConfig.Get("charge_limit");
+            bool resumeActive = AppConfig.Is("charge_resume_active");
+
+            bool isScheduledDay = AppConfig.Is("charge_resume_full")
+                && limit > 0 && limit < 90
+                && (int)DateTime.Now.DayOfWeek == AppConfig.Get("charge_resume_day", 0);
+
+            if (isScheduledDay && (!resumeActive || !chargeFull))
+            {
+                AppConfig.Set("charge_resume_active", 1);
+                RunOnUiThread(SetBatteryLimitFull);
+                Logger.WriteLine("Weekly charge resume: charging to 100% for " + DateTime.Now.DayOfWeek);
+            }
+            else if (!isScheduledDay && resumeActive)
+            {
+                AppConfig.Set("charge_resume_active", 0);
+                RunOnUiThread(() => SetBatteryChargeLimit(limit));
+                Logger.WriteLine("Weekly charge resume: reverting charge limit to " + limit + "%");
+            }
+        }
+
+        static void RunOnUiThread(Action action)
+        {
+            if (Program.settingsForm.InvokeRequired) Program.settingsForm.Invoke(action);
+            else action();
         }
 
         public static void SetBatteryChargeLimit(int limit = -1)

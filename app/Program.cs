@@ -125,6 +125,7 @@ namespace GHelper
             gpuControl.InitXGM();
 
             SetAutoModes(init: true);
+            BatteryControl.InitChargeResumeSchedule();
 
             // Subscribing for system power change events
             SystemEvents.PowerModeChanged += SystemEvents_PowerModeChanged;
