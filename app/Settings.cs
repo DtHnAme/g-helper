@@ -85,6 +85,8 @@ namespace GHelper
             labelKeyboard.Text = Properties.Strings.LaptopKeyboard;
             labelMatrix.Text = Properties.Strings.AnimeMatrix;
             labelBatteryTitle.Text = Properties.Strings.BatteryChargeLimit;
+            checkBatteryResume.Text = Properties.Strings.ChargeResumeFull;
+            labelBatteryResumeWeek.Text = Properties.Strings.ChargeResumeEveryWeek;
 
             checkMatrix.Text = Properties.Strings.TurnOffOnBattery;
             checkMatrixLid.Text = Properties.Strings.DisableOnLidClose;
@@ -232,6 +234,16 @@ namespace GHelper
             sliderBattery.KeyUp += SliderBattery_KeyUp;
             sliderBattery.ValueChanged += SliderBattery_ValueChanged;
 
+            comboBatteryResumeDay.DropDownStyle = ComboBoxStyle.DropDownList;
+            comboBatteryResumeDay.Items.AddRange(System.Globalization.CultureInfo.CurrentUICulture.DateTimeFormat.DayNames);
+            comboBatteryResumeDay.SelectedIndex = AppConfig.Get("charge_resume_day", 0);
+            comboBatteryResumeDay.SelectedIndexChanged += ComboBatteryResumeDay_SelectedIndexChanged;
+
+            checkBatteryResume.Checked = AppConfig.Is("charge_resume_full");
+            checkBatteryResume.CheckedChanged += CheckBatteryResume_CheckedChanged;
+
+            UpdateBatteryResumeVisibility();
+
             sensorTimer = new System.Timers.Timer(AppConfig.Get("sensor_timer", 1000));
             sensorTimer.Elapsed += OnTimedEvent;
             sensorTimer.Enabled = true;
@@ -320,6 +332,7 @@ namespace GHelper
         private void SliderBattery_KeyUp(object? sender, KeyEventArgs e)
         {
             BatteryControl.SetBatteryChargeLimit(sliderBattery.Value);
+            UpdateBatteryResumeVisibility();
         }
 
         private void SliderBattery_MouseEnter(object? sender, EventArgs e)
@@ -339,6 +352,34 @@ namespace GHelper
         private void SliderBattery_MouseUp(object? sender, MouseEventArgs e)
         {
             BatteryControl.SetBatteryChargeLimit(sliderBattery.Value);
+            UpdateBatteryResumeVisibility();
+        }
+
+        private void UpdateBatteryResumeVisibility()
+        {
+            bool show = AppConfig.Get("charge_limit", 100) < 90;
+            checkBatteryResume.Visible = show;
+            comboBatteryResumeDay.Visible = show;
+            labelBatteryResumeWeek.Visible = show;
+        }
+
+        private void CheckBatteryResume_CheckedChanged(object? sender, EventArgs e)
+        {
+            AppConfig.Set("charge_resume_full", checkBatteryResume.Checked ? 1 : 0);
+
+            if (!checkBatteryResume.Checked && AppConfig.Is("charge_resume_active"))
+            {
+                AppConfig.Set("charge_resume_active", 0);
+                BatteryControl.SetBatteryChargeLimit();
+            }
+
+            BatteryControl.CheckChargeResumeSchedule();
+        }
+
+        private void ComboBatteryResumeDay_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            AppConfig.Set("charge_resume_day", comboBatteryResumeDay.SelectedIndex);
+            BatteryControl.CheckChargeResumeSchedule();
         }
 
         private void ButtonAutoTDP_Click(object? sender, EventArgs e)
